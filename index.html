@@ -2599,7 +2599,7 @@ function onEnergy() {
   G.energy = true; AU.power(true); AU.ok(); G.flick = 1; props.genLever.rotation.z = -1.1;
   later(1.3, () => { G.lightMode = 'power'; AU.hum(true); AU.vent(true); voNow('energy'); obj(OBJ.radio); checkpoint(); });
   // con energía vuelve la radio: Bélov está vivo, en la cápsula
-  later(4.4, () => { AU.thud(null, .25); vo('call1'); vo('call2'); vo('call3'); vo('call3b', { fn: () => { G.call = 1; later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + 1.4, knockWalk); } }); });
+  later(4.4, () => { AU.thud(null, .25); vo('call1'); vo('call2'); vo('call3', { exp: 90 }); vo('call3b', { exp: 90, fn: () => { G.call = 1; later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + 1.4, knockWalk); } }); });
 }
 // apagón: los golpes recorren el casco de popa a proa y se detienen en el siete
 const KW = { t: 0, i: 0 };
@@ -2756,7 +2756,7 @@ function huntFound() {
   const i = HN.i;
   SC.b.push(svBlip(HN.tg[i], HN.rg[i], { lab: 'КОНТАКТ ' + (i + 1), flash: 1 })); AU.ping(.2, 1.3 + i * .25); SV.ping = SV.t; vib([30, 40, 30]); svKnock(3, 1);
   subQ.length = 0; voNow('hunt' + (i + 1), { pad: .25 }); if (i === 0) vo('huntb'); HN.i++; HN.lock = 0; HN.t = 0; HN.kt = 1.2;
-  if (HN.i >= 3) { HN.on = false; sonarFinale(); }
+  if (HN.i >= 3) { HN.on = false; later(1.2, sonarFinale); }
 }
 function updateHunt(dt) {
   if (!HN.on) return;
@@ -3457,7 +3457,7 @@ function startGame(s) {
     Object.assign(G, { fear: 0, shake: 0, flick: 0, kill: 0, force: null, held: false, lock: false, tilt: 0, sonarOn: false });
     if (G.h03 === 1) { G.h03 = 0; G.clockStop = false; G.oxyT = 8; }
     if (G.walk === 1) G.walk = 0;
-    if (G.energy && !G.call) later(2.5, () => { vo('call1'); vo('call2'); vo('call3'); vo('call3b', { fn: () => { G.call = 1; later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + 1.4, knockWalk); } }); });
+    if (G.energy && !G.call) later(2.5, () => { vo('call1'); vo('call2'); vo('call3', { exp: 90 }); vo('call3b', { exp: 90, fn: () => { G.call = 1; later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + 1.4, knockWalk); } }); });
     if (G.call === 1 && !G.walk) later(2, knockWalk);
     if (G.flood === 1) { G.flood = 0; G.air = false; }
     if (G.ballast && !G.surfaced) { G.ballast = false; G.flood = 0; G.air = false; }

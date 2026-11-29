@@ -17,7 +17,7 @@ Juega en https://jona-mhw.github.io/abismo-redux/ (con audífonos). Mobile first
 | Introducción | Cuatro tarjetas | Línea de tiempo 1983 → hoy (1989) y Bélov presentado como el contacto que algo calla. Se salta manteniendo la pantalla apretada |
 | Gestos | Solo el botón | El brazo izquierdo aparece al tocar, sujetar o girar; el cuerpo se inclina; la oreja se pega de verdad a la puerta del 7 |
 | Linterna | Encandila de cerca | Se atenúa según lo que tiene delante: las notas y placas se leen |
-| Sonar | Escena que se mira | Se juega: giras el hidrófono hasta centrar los golpes, tres contactos, y después se acercan |
+| Sonar | Escena que se mira | Se juega: giras el hidrófono hasta centrar los golpes, tres contactos, y después se acercan. Hale los cuenta en voz alta y Bélov, por radio, pide que lo dejes |
 | Exploración | Sin registro | Papeles leídos, contados al final |
 
 ## Parámetros
@@ -25,4 +25,4 @@ Juega en https://jona-mhw.github.io/abismo-redux/ (con audífonos). Mobile first
 - `?nofx` apaga el postproceso.
 - `?hq` desactiva la bajada automática de calidad.
 
-El diseño narrativo original está en [DISENO.md](DISENO.md). Las voces (`voz/*.mp3`) y los humanos (`humanos/*.glb`, MakeHuman CC0) vienen del ABISMO original.
+El diseño narrativo original está en [DISENO.md](DISENO.md). Las voces (`voz/*.mp3`) y los humanos (`humanos/*.glb`, MakeHuman CC0) vienen del ABISMO original; REDUX suma nueve voces propias (la introducción narrada, el sonar y la inundación), hechas con `tools/voces.mjs`.
