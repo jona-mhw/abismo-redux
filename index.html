@@ -389,7 +389,7 @@ addEventListener('resize', resize);
    ============================================================ */
 const QS = new URLSearchParams(location.search);
 const COARSE = matchMedia('(pointer:coarse)').matches;
-const FX = { on: !QS.has('nofx'), kick: 0, wob: 0, lvl: 2 };
+const FX = { on: !QS.has('nofx'), kick: 0, wob: 0, lvl: QS.has('nofx') ? 0 : 2, bad: 0 };
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: COARSE ? 0 : 4 }));
 const rpass = new RenderPass(scene, camera);
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .6, .7, .8);
@@ -808,7 +808,7 @@ function updateLamps(dt) {
     L.k = k;
     L.m.material.color.copy(L.color).multiplyScalar(.3 + k * 1.2);
     L.sp.material.color.copy(L.color); L.sp.material.opacity = k * .85;
-    if (L.vol) { const u = L.vol.material.uniforms; u.uC.value.copy(L.color); u.uK.value = k * (mode === 'power' ? .2 : .27) * c7.dim; u.uT.value = T + L.ph; L.vol.visible = k > .02 && Math.abs(L.z - camera.position.z) < 26; }
+    if (L.vol) { const u = L.vol.material.uniforms; u.uC.value.copy(L.color); u.uK.value = k * (mode === 'power' ? .2 : .27) * c7.dim; u.uT.value = T + L.ph; L.vol.visible = FX.lvl > 0 && k > .02 && Math.abs(L.z - camera.position.z) < 26; }
   }
   // asignar las 4 más cercanas a la cámara
   const cz = camera.position.z;
@@ -850,7 +850,7 @@ function updateFlash(dt) {
   }
   if (state === 'jump') I = Math.sin(T * 70) > -.2 ? 7 + rnd(-2, 3) : 0;
   spot.intensity = I;
-  beamVol.visible = I > .5 && !QS.has('nobeam');
+  beamVol.visible = FX.lvl > 0 && I > .5;
   if (beamVol.visible) { beamVol.position.copy(_v2); beamVol.quaternion.setFromUnitVectors(_fwd, spotDir); beamVol.material.uniforms.uK.value = Math.min(1, I / 16) * .1; beamVol.material.uniforms.uT.value = T; }
 }
 
@@ -2866,7 +2866,7 @@ function startSign() {
   sigg.strokeStyle = '#1d3d8a'; sigg.lineWidth = 2.2; sigg.lineCap = sigg.lineJoin = 'round';
   AU.thud(null, .15);
   SG.lie = false; $('stamp').innerHTML = 'ВХОДЯЩИЙ<br>RECIBIDO'; sigc.classList.add('need');
-  later2(2.6, () => { if (SG.step === 1) sgHint('Tú decides · toca «térmico» para corregirlo, o firma abajo tal como está'); });
+  SG.ready = false; later2(2.6, () => { SG.ready = true; if (SG.step === 1) sgHint('Tú decides · toca «térmico» para corregirlo, o firma abajo tal como está'); });
   SG.to = setTimeout(() => { if (SG.step === 1) think('La Flota ya lo escribió por mí. Solo falta mi firma… o mi corrección.', 5); }, 22000);
 }
 // el fin pasa sin el reloj del juego: temporizadores propios
@@ -2880,8 +2880,8 @@ function sgFix() {
 $('sgT').addEventListener('pointerdown', e => { e.preventDefault(); sgFix(); });
 const sgPos = e => { const r = sigc.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 sigc.addEventListener('pointerdown', e => {
-  if (SG.step !== 3 && SG.step !== 1) return; e.preventDefault(); try { sigc.setPointerCapture(e.pointerId); } catch (_) {}
-  SG.pts = sgPos(e); sigc.classList.remove('need'); sgHint('');
+  if ((SG.step !== 3 && SG.step !== 1) || (SG.step === 1 && !SG.ready)) return; e.preventDefault(); try { sigc.setPointerCapture(e.pointerId); } catch (_) {}
+  SG.pts = sgPos(e); sigc.classList.remove('need'); if (SG.step === 3) sgHint('');
 });
 sigc.addEventListener('pointermove', e => {
   if ((SG.step !== 3 && SG.step !== 1) || !SG.pts) return; const p = sgPos(e);
@@ -3171,7 +3171,13 @@ function loop(now) {
   const raw = (now - last) / 1000; last = now;
   const dt = Math.min(.05, raw);
   fpsAcc += raw; fpsN++;
-  if (fpsAcc > 2.5) { const avg = fpsAcc / fpsN; if (!HQ && avg > .03 && PR > .85) { PR = Math.max(.85, PR - .2); renderer.setPixelRatio(PR); resize(); } else if (!HQ && avg > .04 && FX.lvl === 2) { FX.lvl = 1; bloom.enabled = false; } else if (!HQ && avg > .05 && FX.lvl === 1) { FX.lvl = 0; FX.on = false; } fpsAcc = 0; fpsN = 0; }
+  if (fpsAcc > 2.5) { const avg = fpsAcc / fpsN; FX.bad = !HQ && avg > .03 ? (FX.bad || 0) + 1 : 0;
+    if (FX.bad >= 2) { // el equipo no da: primero bloom, después resolución, al final todo el postproceso y los conos de luz
+      FX.bad = 0;
+      if (FX.on && FX.lvl === 2) { FX.lvl = 1; bloom.enabled = false; }
+      else if (PR > .85) { PR = Math.max(.85, PR - .2); renderer.setPixelRatio(PR); resize(); }
+      else if (FX.lvl > 0) { FX.lvl = 0; FX.on = false; }
+    } fpsAcc = 0; fpsN = 0; }
   if (FT && (state === 'dive' || state === 'play')) FT.push(raw * 1000);
   tick(dt, Math.min(.25, raw));
   const sc = inOpening() || state === 'intro' ? OS : scene;
