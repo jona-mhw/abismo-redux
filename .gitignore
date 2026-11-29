@@ -1,3 +1,4 @@
-insumos/
+insumos/*
 .env
 *.log
+!insumos/ORIGENES.md
