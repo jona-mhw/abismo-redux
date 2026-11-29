@@ -1884,6 +1884,7 @@ const AU = {
     if (this.vLoading || !this.ctx) return; this.vLoading = true;
     for (const id in VO) fetch('voz/' + id + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => b && this.ctx.decodeAudioData(b)).then(buf => { if (buf) this.vob[id] = buf; }).catch(() => {});
   },
+  voiceStop() { if (this.vcur) { try { this.vcur.stop(); } catch (e) {} this.vcur = null; } },
   voice(id, o = {}) {
     const v = VO[id], buf = this.vob[id]; if (!this.ctx || !v) return;
     if (!buf) { if (v.s === 'belov') this.radio(.9 + v.es.length * .05, { low: true }); else if (v.s === 'dead') this.whisper(o.pos || null, .5); return; }
@@ -2032,7 +2033,8 @@ const C7POS = new THREE.Vector3(-1.5, 1.2, C7Z);
   energy: { s: 'hale', t: 'Power. Thank God.', es: 'Energía. Gracias a Dios.', st: 'relieved exhale' },
   call1: { s: 'belov', t: 'Хейл? Хейл, вы живы? Hale. You are alive?', es: '[¿Hale? ¿Hale, está vivo?] ¿Está vivo?', st: 'over a crackling radio, surprised' },
   call2: { s: 'hale', t: 'Belov? Where is everyone?', es: '¿Bélov? ¿Dónde están todos?', st: 'urgent, into a handset' },
-  call3: { s: 'belov', t: 'In the capsule, on the surface. We thought you drowned in the dome. Doctor, the Zarya is taking water. She will not last until the ship comes. You must bring her up.', es: 'En la cápsula, en la superficie. Creímos que se ahogó en la cúpula. Doctor, el Zarya hace agua. No aguanta hasta que llegue el barco. Tiene que hacerlo subir.', st: 'over a crackling radio, guilty' },
+  call3: { s: 'belov', t: 'In the capsule. On the surface. Doctor… when you went down in the dome, it knocked. Three times. Half an hour early. In six years, never early. The men would not stay.', es: 'En la cápsula, en la superficie. Doctor… cuando usted bajaba en la cúpula, golpeó. Tres veces. Media hora antes. En seis años, nunca antes de hora. Los hombres no quisieron quedarse.', st: 'over a crackling radio, low, haunted' },
+  call3b: { s: 'belov', t: 'Then your seal broke. On your line, only water. We thought you drowned. I counted two minutes… and I gave the order. Now listen. The Zarya is taking water. She will not last until the ship comes. You must bring her up.', es: 'Después cedió su sello. En su línea, solo agua. Creímos que se ahogó. Conté dos minutos… y di la orden. Ahora escuche: el Zarya hace agua. No aguanta hasta que llegue el barco. Tiene que hacerlo subir.', st: 'over a crackling radio, guilty, then urgent' },
   call4: { s: 'belov', t: 'Oxygen first. Life support, aft. And do not stop at the seven.', es: 'Primero el oxígeno. Soporte vital, a popa. Y no se detenga en el siete.', st: 'over a crackling radio' },
   walk1: { s: 'hale', t: 'It\'s moving. Along the hull.', es: 'Se mueve. Por el casco.', st: 'terrified whisper in the dark' },
   walk2: { s: 'hale', t: 'It stopped at the seven.', es: 'Se detuvo en el siete.', st: 'whisper' },
@@ -2070,6 +2072,16 @@ const C7POS = new THREE.Vector3(-1.5, 1.2, C7Z);
   res1: { s: 'res', t: 'Grab the line! Grab it!', es: '¡Agarra el cabo! ¡Agárralo!', st: 'shouting over a storm from a boat' },
   end1: { s: 'hale', t: 'They said they found me because of the knocking. Three knocks, under the water, all the way to their boat.', es: 'Dijeron que me encontraron por los golpes. Tres golpes bajo el agua, hasta su barco.', st: 'calm narration, weeks later, wistful' },
   end2: { s: 'hale', t: 'I wrote my report. Origin of the knocks: not thermal.', es: 'Escribí mi informe. Origen de los golpes: no térmico.', st: 'calm narration, firm' },
+  // segunda vuelta: la introducción narrada, el sonar y la inundación
+  intro1: { s: 'hale', t: 'Six years ago. October fourteenth, nineteen eighty-three, three in the morning. Compartment seven of the Soviet submarine Zarya floods. Three sailors are inside. Someone shuts the door to save the boat.', es: 'Hace seis años el compartimento 7 se inunda. Alguien cierra la puerta.', st: 'calm, grave narration looking back, unhurried and clear' },
+  intro2: { s: 'hale', t: 'They knocked for forty minutes. Nobody opened. The Fleet welded the door and wrote: hull noise. But every October fourteenth, at three, the knocking comes back.', es: 'Golpearon cuarenta minutos. Cada 14 de octubre, a las tres, los golpes vuelven.', st: 'calm, grave narration looking back, unhurried and clear' },
+  intro3: { s: 'hale', t: 'Today. Nineteen eighty-nine. I\'m Doctor Thomas Hale. I study sound. The Fleet brought me here to listen to that knocking, and to sign that it\'s nothing.', es: 'Hoy, 1989. Soy el Dr. Thomas Hale. Me trajeron a firmar que no es nada.', st: 'calm narration, dry, clear' },
+  intro4: { s: 'hale', t: 'My contact is Captain Belov. He meets me on deck, and then he guides me by radio. He was on board that night. And there is something he would rather I didn\'t hear.', es: 'Mi contacto es el capitán Bélov. Hay algo que prefiere que no escuche.', st: 'calm narration, wary, clear' },
+  hunt1: { s: 'hale', t: 'Outside. They\'re knocking from outside the hull.', es: 'Afuera. Golpean desde afuera del casco.', st: 'astonished whisper' },
+  huntb: { s: 'belov', t: 'Оставьте сонар. Leave the sonar, Doctor. There is nothing out there. Ice. Only ice.', es: '[Deje el sonar.] Deje el sonar, doctor. Afuera no hay nada. Hielo. Solo hielo.', st: 'over a crackling radio, too quick, hiding fear' },
+  hunt2: { s: 'hale', t: 'Another one. On the other side.', es: 'Otro. Del otro lado.', st: 'tense whisper' },
+  hunt3: { s: 'hale', t: 'Three. There are three.', es: 'Tres. Son tres.', st: 'whisper, dread' },
+  run2: { s: 'belov', t: 'Out of the seven, Doctor! End of the corridor! The yellow lever!', es: '¡Salga del siete, doctor! ¡Al fondo del pasillo! ¡La palanca amarilla!', st: 'shouting over a crackling radio' },
 };/*/VO*/
 // objetivos: qué hacer, por qué y hacia dónde (popa = hacia la escotilla de escape)
 const OBJ = {
@@ -2587,7 +2599,7 @@ function onEnergy() {
   G.energy = true; AU.power(true); AU.ok(); G.flick = 1; props.genLever.rotation.z = -1.1;
   later(1.3, () => { G.lightMode = 'power'; AU.hum(true); AU.vent(true); voNow('energy'); obj(OBJ.radio); checkpoint(); });
   // con energía vuelve la radio: Bélov está vivo, en la cápsula
-  later(4.4, () => { AU.thud(null, .25); vo('call1'); vo('call2'); vo('call3', { fn: () => { G.call = 1; later((AU.vob.call3 ? AU.vob.call3.duration : 8) + 1.4, knockWalk); } }); });
+  later(4.4, () => { AU.thud(null, .25); vo('call1'); vo('call2'); vo('call3'); vo('call3b', { fn: () => { G.call = 1; later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + 1.4, knockWalk); } }); });
 }
 // apagón: los golpes recorren el casco de popa a proa y se detienen en el siete
 const KW = { t: 0, i: 0 };
@@ -2743,7 +2755,7 @@ function sonarScene() {
 function huntFound() {
   const i = HN.i;
   SC.b.push(svBlip(HN.tg[i], HN.rg[i], { lab: 'КОНТАКТ ' + (i + 1), flash: 1 })); AU.ping(.2, 1.3 + i * .25); SV.ping = SV.t; vib([30, 40, 30]); svKnock(3, 1);
-  think(HN_SAY[i], 3); HN.i++; HN.lock = 0; HN.t = 0; HN.kt = 1.2;
+  subQ.length = 0; voNow('hunt' + (i + 1), { pad: .25 }); if (i === 0) vo('huntb'); HN.i++; HN.lock = 0; HN.t = 0; HN.kt = 1.2;
   if (HN.i >= 3) { HN.on = false; sonarFinale(); }
 }
 function updateHunt(dt) {
@@ -2835,7 +2847,7 @@ function startFlood() {
   AU.bang(C7POS, 1.7); AU.thud(null, 1); G.shake = 1.3; vib([300, 80, 300]); AU.water(.8); AU.alarm(true); G.lightMode = 'chase';
   const f = $('fxf'); f.style.transition = 'none'; f.style.background = '#0a2e33'; f.style.opacity = .6;
   requestAnimationFrame(() => { f.style.transition = 'opacity 1s'; f.style.opacity = 0; });
-  later(.8, () => voNow('run1', { cls: 'shout' }));
+  later(.8, () => { voNow('run1', { cls: 'shout' }); vo('run2', { cls: 'shout' }); });
 }
 function updateFlood(dt) {
   props.flood.visible = !!G.flood;
@@ -3445,7 +3457,7 @@ function startGame(s) {
     Object.assign(G, { fear: 0, shake: 0, flick: 0, kill: 0, force: null, held: false, lock: false, tilt: 0, sonarOn: false });
     if (G.h03 === 1) { G.h03 = 0; G.clockStop = false; G.oxyT = 8; }
     if (G.walk === 1) G.walk = 0;
-    if (G.energy && !G.call) later(2.5, () => { vo('call1'); vo('call2'); vo('call3', { fn: () => { G.call = 1; later((AU.vob.call3 ? AU.vob.call3.duration : 12) + 1.4, knockWalk); } }); });
+    if (G.energy && !G.call) later(2.5, () => { vo('call1'); vo('call2'); vo('call3'); vo('call3b', { fn: () => { G.call = 1; later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + 1.4, knockWalk); } }); });
     if (G.call === 1 && !G.walk) later(2, knockWalk);
     if (G.flood === 1) { G.flood = 0; G.air = false; }
     if (G.ballast && !G.surfaced) { G.ballast = false; G.flood = 0; G.air = false; }
@@ -3481,9 +3493,17 @@ const INTRO = [
   ['TU CONTACTO · EL CAPITÁN BÉLOV', 'Te recibe en cubierta y después te guía por radio.<br>Estaba a bordo aquella noche de 1983.<br>Hay algo que prefiere que no escuches.', 2],
   ['K&#8209;417 «ZARYA» · MAR DE BARENTS', 'Hoy, 14 de octubre de 1989 · 16:40<br>Faltan diez horas para las tres.', 2],
 ];
-let introTO = 0, introI = 0, chapTO = 0;
+let introTO = 0, introI = 0, chapTO = 0, introVT = 0;
 function showIntro(i = 0) {
-  introI = i; clearTimeout(introTO);
+  introI = i; clearTimeout(introTO); clearInterval(introVT); AU.voiceStop();
+  const vid = 'intro' + (i + 1), t0 = performance.now();
+  if (VO[vid]) introVT = setInterval(() => {
+    const u = performance.now() - t0, b = AU.vob[vid];
+    if (state !== 'intro' || introI !== i || u > 3200) return clearInterval(introVT);
+    if (!b || u < 650) return;
+    clearInterval(introVT); AU.voice(vid, { v: 1.05 });
+    clearTimeout(introTO); introTO = setTimeout(nextIntro, Math.max(7500 - u, b.duration * 1000 + 1500));
+  }, 120);
   const p = $('i1'), last = i === INTRO.length - 1; p.classList.remove('show'); $('isub').classList.toggle('show', !last); $('itl').classList.add('show');
   [...$('itl').children].forEach((e, k) => { e.className = k === INTRO[i][2] ? 'now' : k < INTRO[i][2] ? 'past' : ''; });
   setTimeout(() => { p.innerHTML = `<em>${INTRO[i][0]}</em>${INTRO[i][1]}`; p.classList.add('show'); }, i ? 450 : 40);
@@ -3495,7 +3515,7 @@ function nextIntro() {
   if (introI < INTRO.length - 1) showIntro(introI + 1); else endIntro();
 }
 function endIntro() {
-  if (state !== 'intro') return; clearTimeout(introTO);
+  if (state !== 'intro') return; clearTimeout(introTO); clearInterval(introVT); AU.voiceStop();
   startOpening();
 }
 /* --- mantener la pantalla apretada salta todo hasta el despertar (tarjetas, cubierta y descenso) --- */
@@ -3516,7 +3536,7 @@ addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => { if (e.pointerId === HS.id && Math.hypot(e.clientX - HS.x, e.clientY - HS.y) > 14) hsStop(); }, true);
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (e.pointerId === HS.id) hsStop(); }, true);
 function skipToWake() {
-  if (!hsOK()) return; clearTimeout(introTO); clearTimeout(chapTO); $('chap').classList.remove('show');
+  if (!hsOK()) return; clearTimeout(introTO); clearInterval(introVT); AU.voiceStop(); subQ.length = 0; clearTimeout(chapTO); $('chap').classList.remove('show');
   if (state === 'intro') { $('intro').classList.add('hidden'); state = 'deck'; }
   endOpening();
 }
