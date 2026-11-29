@@ -2078,7 +2078,7 @@ const OBJ = {
   listen: 'Los golpes vienen del 7 · pega la oreja a su puerta, en máquinas',
   o2: 'El aire se acaba · restaura el oxígeno en soporte vital, pasando la 2.ª compuerta',
   away: 'Son casi las 03:00 · no hay nada que hacer: espera',
-  sonar: '¿Es el casco? · escúchalo en la sala de sonar, pasando la 3.ª compuerta',
+  sonar: '¿Es el casco? · ponte los auriculares en la sala de sonar, pasando la 3.ª compuerta',
   open: 'El aire para subir está en el 7 · vuelve a máquinas y ábrelo',
   air: 'Abre el aire de emergencia · al fondo del 7',
   exit: 'Sube a cubierta · la escotilla de escape, al fondo del pasillo',
@@ -2152,14 +2152,14 @@ function guideTarget() {
   const out = g => inC7 ? Object.assign({}, g, { x: -.8, y: 1.2, z: C7Z, via: 'SAL DEL 7', d: 'Primero salir del siete. Después: ' + g.d }) : g;
   if (G.surfaced) return out({ x: 0, y: 1.15, z: Z1 + .6, d: 'La escotilla de escape. Al fondo del pasillo.', how: 'MANTÉN el botón sobre la escotilla' });
   if (G.ballast) return null;
-  if (G.flood === 1) return out({ x: 1.15, y: 1.2, z: -44.3, urgent: 1, d: 'La palanca amarilla. Al fondo del pasillo, a la derecha, pasando el sonar.', how: 'MANTÉN el botón sobre la palanca amarilla' });
+  if (G.flood === 1) return out({ x: .5, mx: 1.2, y: 1.25, z: -44.3, urgent: 1, d: 'La palanca amarilla. Al fondo del pasillo, a la derecha, pasando el sonar.', how: 'MANTÉN el botón sobre la palanca amarilla' });
   if (G.lock) return null;
   if (G.h03 === 1) return H3.ph === 'turn' ? { x: -1.35, y: 1.08, z: C7Z, urgent: 1, d: 'La rueda del siete. En máquinas.', how: 'MANTÉN el botón sobre la rueda y no sueltes' } : null;
   if (G.c7open && !G.air) return inC7 ? { x: -4.7, y: .62, z: C7Z, d: 'La rueda del aire. Al fondo del siete, abajo.', how: 'MANTÉN el botón sobre la rueda' } : { x: -1.35, y: 1.2, z: C7Z, via: 'ENTRA AL 7', d: 'Entra al siete. La rueda del aire está al fondo.', how: 'Camina hacia adentro: la rueda está al fondo, abajo' };
   if (G.reveal && !G.c7open) return { x: -1.35, y: 1.08, z: C7Z, d: 'El siete. En máquinas, la puerta roja.', how: 'MANTÉN el botón sobre la rueda del 7' };
   if (G.h03 === 2 && !G.sonar) return { x: -.82, y: .82, z: -37.15, d: 'El sonar. Pasando la tercera compuerta, a la izquierda.', how: 'Toca los auriculares sobre la mesa' };
   if (G.oxygen) return null;
-  if (G.listened && G.o2Go) return { x: 1.15, y: 1.25, z: -32.4, d: 'Soporte vital. Pasando la segunda compuerta, la válvula roja a la derecha.', how: 'TOCA rápido el botón para girar la válvula' };
+  if (G.listened && G.o2Go) return { x: .5, mx: 1.2, y: 1.25, z: -32.4, d: 'Soporte vital. Pasando la segunda compuerta, la válvula roja a la derecha.', how: 'TOCA rápido el botón para girar la válvula' };
   if (G.walk === 2 && !G.listened) return { x: -1.35, y: 1.3, z: C7Z, d: 'La puerta soldada del 7. En máquinas.', how: 'MANTÉN el botón sobre la puerta' };
   if (!G.energy) return { x: -.9, y: 1.0, z: -19.4, d: 'Máquinas. Pasando la primera compuerta, el panel a la izquierda.', how: G.prime ? 'MANTÉN y SUELTA en lo verde' : 'Primero ceba el combustible: MANTÉN el botón' };
   return null;
@@ -2198,7 +2198,7 @@ function updateWaypoint(g) {
   let cls = on ? 'on' : '';
   wpGlow.visible = on;
   if (on) {
-    _v.set(g.x, g.y ?? 1.2, g.z); const m = _v.distanceTo(camera.position);
+    _v.set(g.mx ?? g.x, g.y ?? 1.2, g.z); const m = _v.distanceTo(camera.position);
     wpGlow.position.copy(_v); wpGlow.material.color.setHex(g.urgent ? 0xffa040 : 0x3fd0c9); wpGlow.material.opacity = (g.urgent ? .5 : .28) + .22 * Math.sin(T * (g.urgent ? 9 : 3.4));
     _v.project(camera);
     let sx = _v.x, sy = _v.y;
@@ -2216,7 +2216,7 @@ function updateGuide(dt) {
   // con el agua subiendo no hay tiempo para pistas lentas
   if (G.flood === 1) {
     if (near) { if (NUD.lv < 9) { NUD.lv = 9; hint(g.how, 6); } return; }
-    if (NUD.lv === 0 && NUD.t > 1.4) { NUD.lv = 1; hint('Sal del siete y corre hasta el fondo del pasillo<br>Sigue las luces y el rombo naranja', 7); }
+    if (NUD.lv === 0 && NUD.t > 3.4) { NUD.lv = 1; hint('Sal del siete y corre hasta el fondo del pasillo<br>Sigue las luces y el rombo naranja', 7); }
     else if (NUD.lv === 1 && NUD.t > 10) { NUD.lv = 2; hint((COARSE ? 'Empuja el control hasta el borde para correr' : 'Shift para correr') + '<br>La palanca amarilla está al fondo, a la derecha', 7); }
     else if (NUD.lv === 2 && NUD.t > 20) { NUD.lv = 3; hint('Sigue derecho por el pasillo · ' + Math.round(Math.hypot(g.x - P.x, g.z - P.z)) + ' m hasta la palanca', 6); }
     return;
@@ -2293,7 +2293,7 @@ touchEl.addEventListener('pointerdown', e => {
   if (state !== 'play' && state !== 'wake' && !inOpening()) return;
   e.preventDefault();
   const isMouse = e.pointerType === 'mouse';
-  if (!isMouse && state === 'play' && e.clientX < innerWidth * .45 && joy.id === null) {
+  if (!isMouse && state === 'play' && !HN.on && e.clientX < innerWidth * .45 && joy.id === null) {
     joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
     const j = $('joy'); j.style.left = e.clientX + 'px'; j.style.bottom = (innerHeight - e.clientY) + 'px'; j.classList.add('on');
     $('knob').style.transform = '';
@@ -2308,6 +2308,7 @@ touchEl.addEventListener('pointermove', e => {
     $('knob').style.transform = `translate(${dx}px,${dy}px)`;
     $('joy').classList.toggle('run', joy.run);
   } else if (e.pointerId === look.id) {
+    if (HN.on) { HN.a += (e.clientX - look.lx) * .0085; HN.used = T; look.lx = e.clientX; look.ly = e.clientY; return; }
     const s = e.pointerType === 'mouse' ? .0042 : .0058;
     const L = inOpening() ? O : P; O.drag = O.clock;
     L.yaw -= (e.clientX - look.lx) * s; L.pitch -= (e.clientY - look.ly) * s * .85;
@@ -2724,41 +2725,71 @@ function end03() {
 }
 
 /* --- sonar: oír el casco desde afuera --- */
-const SC = { on: false, t: 0 };
+const SC = { on: false, t: 0, f: -1, app: false };
+// la caza: el hidrófono es un cono que giras; los golpes suenan más claros y más al centro cuanto mejor apuntas
+const HN = { on: false, show: false, a: 0, i: 0, lock: 0, t: 0, kt: 0, s: 0, used: -9, tg: [-1.75, 1.45, Math.PI], rg: [.36, .38, .4] };
+const HN_SAY = ['[Снаружи.] Afuera. Golpean desde afuera del casco.', 'Otro. Del otro lado.', 'Tres. Son tres.'];
 // con los auriculares puestos, la pantalla llena la vista: el Zarya al centro y los golpes afuera del casco
 function sonarScene() {
-  G.lock = true; SC.on = true; SC.t = 0; AU.muffle(1800, .2); AU.vent(false); AU.thud(null, .2); G.sonarOn = true;
+  G.lock = true; SC.on = true; SC.t = 0; SC.f = -1; SC.app = false; SC.b = []; AU.muffle(1800, .2); AU.vent(false); AU.thud(null, .2); G.sonarOn = true;
   hudShow(false); $('act').classList.add('off'); SV.lab0 = ''; SV.mark7 = false;
+  Object.assign(HN, { on: false, show: false, a: .45, i: 0, lock: 0, t: 0, kt: .3, s: 0, used: -9 });
   later(.35, () => svOpen('full'));
   later(.7, () => { AU.ping(.3, 1.4); SV.ping = SV.t; });
-  later(3, () => { AU.knock(new THREE.Vector3(-4, 1.2, -36.5), 3, .4); svKnock(3, .9); SC.b = [svBlip(-1.75, .36, { lab: 'СНАРУЖИ', flash: 1 })]; });
-  later(3.6, () => think('[Снаружи.] Afuera. Golpean desde afuera del casco.', 3.4));
-  later(5.1, () => { AU.knock(new THREE.Vector3(4, 1.8, -38.8), 3, .45); svKnock(3, 1); SC.b.push(svBlip(1.45, .38, { flash: 1 })); });
-  later(6.6, () => AU.breath(.13));
-  later(7.4, () => { voNow('dead3', { lp: 2200, v: 1.5, pad: .3 }); SV.voice = .9; SC.b.push(svBlip(Math.PI, .4, { flash: 1 })); SV.lab0 = 'КОНТАКТЫ · 3'; });
-  later(11.3, () => { SV.voice = 0; for (const b of SC.b) b.flash = 1; });
-  later(12.4, () => {
-    AU.muffle(20000, .02); AU.bang(null, .8); AU.sting(.5); G.shake = .6; vib([100, 50, 200]);
+  later(2.3, () => { HN.on = HN.show = true; hint(COARSE ? 'ARRASTRA para girar el hidrófono<br>Busca de dónde vienen los golpes' : 'ARRASTRA el mouse (o A / D) para girar el hidrófono<br>Busca de dónde vienen los golpes', 7); });
+}
+function huntFound() {
+  const i = HN.i;
+  SC.b.push(svBlip(HN.tg[i], HN.rg[i], { lab: 'КОНТАКТ ' + (i + 1), flash: 1 })); AU.ping(.2, 1.3 + i * .25); SV.ping = SV.t; vib([30, 40, 30]); svKnock(3, 1);
+  think(HN_SAY[i], 3); HN.i++; HN.lock = 0; HN.t = 0; HN.kt = 1.2;
+  if (HN.i >= 3) { HN.on = false; sonarFinale(); }
+}
+function updateHunt(dt) {
+  if (!HN.on) return;
+  const turn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  if (turn) { HN.a += turn * dt * 1.9; HN.used = T; }
+  HN.t += dt;
+  let d = HN.tg[HN.i] - HN.a; d = Math.atan2(Math.sin(d), Math.cos(d));
+  // si no lo encuentras, el hidrófono deriva solo hacia el golpe: aquí nadie se queda pegado
+  if (HN.t > 8 && T - HN.used > .6) HN.a += Math.sign(d) * Math.min(Math.abs(d), dt * (HN.t > 12 ? 1.8 : .7));
+  HN.s = clamp(1 - Math.abs(d) / 1.25, 0, 1);
+  HN.kt -= dt;
+  if (HN.kt < 0) { // el golpe llega desde donde está el contacto respecto del cono: al centrarlo, queda al medio de los audífonos
+    HN.kt = 1.45; camera.getWorldDirection(_v); _v.y = 0; _v.normalize(); _v2.set(-_v.z, 0, _v.x);
+    AU.muffle(900 + HN.s * HN.s * 5200, .15);
+    AU.knock(camera.position.clone().addScaledVector(_v, Math.cos(d) * 2.6).addScaledVector(_v2, Math.sin(d) * 2.6), 3, .1 + HN.s * HN.s * .55); svKnock(3, .15 + HN.s * .85);
+  }
+  if (Math.abs(d) < .19) { HN.lock += dt / 1.05; if (HN.lock >= 1) huntFound(); } else HN.lock = Math.max(0, HN.lock - dt * 2.5);
+}
+// con los tres fijados, hablan; y mientras hablan, se acercan
+function sonarFinale() {
+  SC.f = 0; SV.lab0 = 'КОНТАКТЫ · 3'; AU.muffle(1800, .3);
+  later(1.3, () => AU.breath(.13));
+  later(2.1, () => { voNow('dead3', { lp: 2200, v: 1.5, pad: .3 }); SV.voice = .9; SC.app = true; for (const b of SC.b) b.flash = 1; });
+  later(6, () => { SV.voice = 0; for (const b of SC.b) b.flash = 1; });
+  later(7.1, () => {
+    SC.app = false; AU.muffle(20000, .02); AU.bang(null, .8); AU.sting(.5); G.shake = .6; vib([100, 50, 200]);
     for (const b of SC.b) Object.assign(b, { r: .03, col: '255,80,60', big: 2.2, flash: 1, lab: '' });
     SV.lab0 = 'КОНТАКТ 0 м'; SV.mark7 = true; SV.glitch = .35; svKnock(3, 1.4);
   });
-  later(12.8, () => { SV.off = SV.t; });
+  later(7.5, () => { SV.off = SV.t; HN.show = false; });
   // el tubo se apaga y el vidrio negro devuelve el reflejo: hay alguien detrás
-  later(13.25, () => {
+  later(7.95, () => {
     svClose(true); props.crt.u.uOvK.value = 0; props.crt.u.uK.value = 1.5; ghostGlow(.6); ghostBehind(props.crt, .55, .4); G.flick = .25; G.fear = 1;
   });
-  later(14.9, () => { G.flick = .7; later(.2, () => { GH.g.visible = false; }); });
-  later(15.8, () => {
-    props.crt.u.uOvK.value = 1; props.crt.u.uK.value = .07; G.lock = false; SC.on = false; G.sonar = true; G.sonarOn = false; AU.vent(true);
+  later(9.6, () => { G.flick = .7; later(.2, () => { GH.g.visible = false; }); });
+  later(10.5, () => {
+    props.crt.u.uOvK.value = 1; props.crt.u.uK.value = .07; G.lock = false; SC.on = false; SC.f = -1; G.sonar = true; G.sonarOn = false; AU.vent(true);
     P.y = 1.62; hudShow(true); voNow('sonar1'); checkpoint(); later(4.6, confession);
   });
 }
 function updateSonarScene(dt) {
-  if (!SC.on) return; SC.t += dt;
+  if (!SC.on) return; SC.t += dt; if (SC.f >= 0) SC.f += dt;
+  updateHunt(dt);
   // te sientas frente a la pantalla
-  const k0 = 1 - Math.exp(-dt * 3); P.x += (-.28 - P.x) * k0; P.z += (-37.6 - P.z) * k0; P.y += ((SC.t < 15.4 ? 1.24 : 1.62) - P.y) * k0;
-  // los ecos se acercan al casco mientras hablan
-  if (SC.b && SC.t > 7.4 && SC.t < 12.4) for (const b of SC.b) b.r += (.29 - b.r) * (1 - Math.exp(-dt * .5));
+  const k0 = 1 - Math.exp(-dt * 3); P.x += (-.28 - P.x) * k0; P.z += (-37.6 - P.z) * k0; P.y += ((SC.f < 10.1 ? 1.24 : 1.62) - P.y) * k0;
+  // los ecos se acercan al casco mientras hablan, y la pantalla cuenta los metros
+  if (SC.app) for (const b of SC.b) { b.r += (.1 - b.r) * (1 - Math.exp(-dt * .42)); b.lab = Math.round(b.r * 500) + ' м'; b.hot = Math.max(b.hot, .6); }
   const c = props.crt.pos; let yaw = Math.atan2(-(c.x - P.x), -(c.z - P.z));
   let dy = yaw - P.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const k = 1 - Math.exp(-dt * 2.5);
   P.yaw += dy * k; P.pitch += (Math.atan2(c.y - P.y, Math.hypot(c.x - P.x, c.z - P.z)) - P.pitch) * k;
@@ -2807,7 +2838,7 @@ function startFlood() {
 function updateFlood(dt) {
   props.flood.visible = !!G.flood;
   if (G.flood !== 1) return;
-  FL.t += dt; G.wl = clamp(FL.t / 34, 0, 1);
+  FL.t += dt; G.wl = clamp(FL.t / 44, 0, 1); // caminando derecho se llega con el agua al 56%
   props.flood.position.y = lerp(.03, 1.7, G.wl); props.floodU.uTime.value = T;
   AU.water(.55 + G.wl * .45);
   obj(`¡El agua sube! · corre al fondo del pasillo y baja la palanca amarilla · agua ${Math.round(G.wl * 100)}%`, true);
@@ -3241,8 +3272,8 @@ function svKnock(n = 3, v = 1) { for (let i = 0; i < n; i++) SV.spikes.push({ at
 function updateSV(dt) {
   if (!SV.mode) return;
   SV.t += dt; const t = SV.t, mini = SV.mode === 'mini';
-  const W = svc.width, H = svc.height, g = svg, k = W / (mini ? 128 : 430);
-  const cx = W / 2, cy = mini ? H / 2 : Math.min(H * .43, H - W * .55), R = mini ? W * .47 : Math.min(W * .39, H * .28);
+  const W = svc.width, H = svc.height, g = svg, k = mini ? W / 128 : Math.min(W, H * .56) / 430;
+  const R = mini ? W * .47 : Math.min(W * .39, H * .28), cx = W / 2, cy = mini ? H / 2 : Math.max(H * .43, 204 * k + R);
   const sweep = (t * (mini ? 2.2 : 1.6)) % (Math.PI * 2);
   // persistencia del fósforo
   g.globalCompositeOperation = 'source-over';
@@ -3271,6 +3302,13 @@ function updateSV(dt) {
     const y7 = -hl + hl * 2 * .27; g.fillStyle = SV.mark7 ? 'rgba(255,90,70,.9)' : 'rgba(150,255,190,.5)'; g.fillRect(-hw, y7 - 2 * k, hw * .9, 4 * k);
     g.font = `${9 * k}px "Share Tech Mono",monospace`; g.textAlign = 'right'; g.fillText('7', -hw - 4 * k, y7);
     const ys = -hl + hl * 2 * .7; g.fillStyle = 'rgba(150,255,190,.85)'; g.beginPath(); g.arc(0, ys, 2.2 * k, 0, 7); g.fill();
+  }
+  // el cono del hidrófono: lo que estás escuchando
+  if (!mini && HN.show) {
+    const a0 = HN.a - .19 - Math.PI / 2, a1 = HN.a + .19 - Math.PI / 2;
+    g.fillStyle = `rgba(150,255,195,${.035 + HN.s * .07})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.closePath(); g.fill();
+    g.strokeStyle = `rgba(200,255,220,${.45 + HN.s * .5})`; g.lineWidth = 1.4 * k; g.beginPath(); g.moveTo(Math.cos(a0) * R, Math.sin(a0) * R); g.lineTo(0, 0); g.lineTo(Math.cos(a1) * R, Math.sin(a1) * R); g.stroke();
+    if (HN.lock > 0) { g.strokeStyle = 'rgba(255,214,120,.95)'; g.lineWidth = 4 * k; g.beginPath(); g.arc(0, 0, R * 1.035, a0, a0 + .38 * HN.lock); g.stroke(); }
   }
   // pulso del sonar
   const pu = (t - SV.ping) / 1.8;
@@ -3311,6 +3349,16 @@ function updateSV(dt) {
   for (let i = 0; i < SV.wave.length; i++) { const v = SV.wave[(SV.wi + 1 + i) % SV.wave.length], x = wx + i / (SV.wave.length - 1) * ww, y = wy + Math.sin(i * 2.7 + t * 30) * v * wh; i ? g.lineTo(x, y) : g.moveTo(x, y); }
   g.stroke();
   g.fillStyle = 'rgba(120,255,170,.45)'; g.textAlign = 'left'; g.font = `${9 * k}px "Share Tech Mono",monospace`; g.fillText('ГИДРОФОН · HIDRÓFONO', wx + 4 * k, wy - wh + 6 * k);
+  if (HN.show) { // contactos fijados y fuerza de la señal
+    const py = 142 * k, bw = Math.min(W * .62, 300 * k), bx = cx - bw / 2, by = py + 16 * k, hot = HN.s > .84 && HN.on;
+    g.fillStyle = '#000'; g.fillRect(0, py - 10 * k, W, 58 * k);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `${11 * k}px "Share Tech Mono",monospace`; g.fillStyle = 'rgba(120,255,170,.85)';
+    g.fillText(`КОНТАКТЫ · CONTACTOS ${HN.i} DE 3`, cx, py + 8 * k);
+    g.strokeStyle = 'rgba(60,255,140,.35)'; g.lineWidth = 1 * k; g.strokeRect(bx, by, bw, 9 * k);
+    g.fillStyle = hot ? 'rgba(255,214,120,.95)' : 'rgba(120,255,170,.8)'; g.fillRect(bx, by, bw * (HN.on ? HN.s : 1), 9 * k);
+    g.fillStyle = hot ? 'rgba(255,214,120,.95)' : 'rgba(120,255,170,.5)'; g.font = `${10 * k}px "Share Tech Mono",monospace`;
+    g.fillText(!HN.on ? 'ПРИБЛИЖАЮТСЯ · SE ACERCAN' : hot ? 'ЗАХВАТ · QUIETO: FIJANDO' : 'СИГНАЛ · SEÑAL', cx, by + 24 * k);
+  }
   // líneas de barrido del tubo
   g.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += 3 * k) g.fillRect(0, y, W, 1 * k);
 }
@@ -3388,7 +3436,7 @@ function currentObjective() {
 }
 function startGame(s) {
   timers.length = 0; subQ.length = 0; GH.g.visible = false; svClose(true); SC.b = null; if (AU.vcur) try { AU.vcur.stop(); } catch (e) {}
-  G = G0(); SC.on = false; MG.t = 0; LS.t = -1; BL.t = -1; openQ = 0; Object.assign(PT, { t: 0, away: 0, wait: 0 });
+  G = G0(); SC.on = false; SC.f = -1; SC.app = false; HN.on = HN.show = false; MG.t = 0; LS.t = -1; BL.t = -1; openQ = 0; Object.assign(PT, { t: 0, away: 0, wait: 0 });
   if (s) {
     Object.assign(G, JSON.parse(JSON.stringify(s.G))); Object.assign(P, s.P);
     G.o2 = Math.max(G.o2, 55); G.bat = Math.max(G.bat, 40);
@@ -4334,7 +4382,7 @@ window.ABISMO = {
   reveal: () => { window.ABISMO.post03(); G.sonar = true; confession(); },
   flood: () => { window.ABISMO.reveal(); G.c7open = true; c7.cur = 1; startFlood(); },
   blow: () => { window.ABISMO.flood(); startBlow(); }, rescue: () => startRescue(), rescued: () => rescued(), sign: () => { $('fxb').style.opacity = 1; startSign(); }, air: () => airDone(),
-  O, c7, said: SAID, skip: () => skipToWake(), guide: () => guideTarget(), ARM, GS, beamDist, get FLK() { return FLK; }, spot, listen: () => listenScene(), wake: () => finishWake(), dive: t => { startDive(); O.t = t || 0; }, ft: on => { FT = on ? [] : null; return FT; }, get FT() { return FT; },
+  O, c7, said: SAID, skip: () => skipToWake(), guide: () => guideTarget(), ARM, GS, beamDist, get FLK() { return FLK; }, spot, listen: () => listenScene(), HN, SC, sonar: () => { window.ABISMO.post03(); P.x = -.3; P.z = -37.4; sonarScene(); }, wake: () => finishWake(), dive: t => { startDive(); O.t = t || 0; }, ft: on => { FT = on ? [] : null; return FT; }, get FT() { return FT; },
   SIGNS, get subQ() { return subQ; }, get subEnd() { return subEnd; }, renderer, dv, SELF, GH, humans, ghostBehind, camera, scene, V3: (x, y, z) => new THREE.Vector3(x, y, z), CR: pts => new THREE.CatmullRomCurve3(pts), acts, held, props, H3, RS, get cand() { return cand; }, doors, AU, VO,
 };
 </script>

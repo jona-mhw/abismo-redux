@@ -104,3 +104,14 @@ Modelos humanos de MakeHuman (CC0) con esqueleto `game_engine`, generados por `t
 | **Esquema** | En el expediente inicial, el submarino con el 7 sellado y tres puntos adentro |
 | **Brújula** | Bajo el objetivo: flecha y metros |
 | **Imagen** | Bloom, luz volumétrica en lámparas y linterna, aberración cromática, onda en pantalla con cada golpe, ondulación bajo el agua, grano y etalonaje. Baja sola de calidad si el equipo no da |
+
+## REDUX, segunda vuelta (tras jugarlo)
+
+| # | Qué se pidió | Qué cambia |
+|---|---|---|
+| 1 | No perderse después del agua | La guía ya no se apaga: en cada momento hay flecha + metros + rombo sobre el destino, o una palabra que dice que toca esperar. La ruta evita las esquinas (tanques de lastre y de O₂). La inundación dura 44 s: caminando derecho se llega con el agua al 56% |
+| 2 | Saltar el comienzo | Mantener la pantalla apretada 2,5 s salta tarjetas, cubierta y descenso hasta el despertar |
+| 3 | Que siempre pase algo al interactuar | Brazo izquierdo en primera persona, inclinación del cuerpo, asentir al terminar; la oreja contra la puerta ladea la cabeza; cebar enciende los relojes del panel |
+| 4 | Poder leer con la linterna | El haz se atenúa por distancia a lo que toca (a 40 cm llega la misma luz que a 2,4 m). Los reflejos lejanos no cambian |
+| 5 | Línea de tiempo clara | «Hace seis años · 1983» → «Desde entonces» → «Hoy · 1989» → «Tu contacto: Bélov, estaba a bordo aquella noche y algo calla». No se dice quién cerró la puerta: eso sigue siendo la confesión |
+| 6 | Más sonar | Caza de contactos: arrastras para girar el hidrófono, los golpes se centran en los audífonos y la señal sube; tres contactos. Si no los encuentras, el cono deriva solo. Después hablan y la pantalla cuenta los metros mientras se acercan |

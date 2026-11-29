@@ -13,7 +13,11 @@ Juega en https://jona-mhw.github.io/abismo-redux/ (con audífonos). Mobile first
 | Finales | Uno: corriges el informe y firmas | Dos: corriges «térmico» (La verdad) o firmas tal cual (La firma cómoda). Desde la pantalla final se vuelve a la firma para ver el otro |
 | Imagen | Render directo | Postproceso: bloom, aberración cromática, onda en pantalla con cada golpe, ondulación bajo el agua, grano y etalonaje |
 | Historia | Tarjetas de texto | Esquema del submarino con el 7 sellado, cinco capítulos titulados y una bitácora («lo que sé hasta ahora») en la pausa |
-| Orientación | Texto y sonido | Además, flecha y metros hasta el objetivo |
+| Orientación | Texto y sonido | Flecha y metros bajo el objetivo y un rombo sobre el destino, visibles en todo momento (también en la inundación y la subida). Si no avanzas, aparece qué hacer |
+| Introducción | Cuatro tarjetas | Línea de tiempo 1983 → hoy (1989) y Bélov presentado como el contacto que algo calla. Se salta manteniendo la pantalla apretada |
+| Gestos | Solo el botón | El brazo izquierdo aparece al tocar, sujetar o girar; el cuerpo se inclina; la oreja se pega de verdad a la puerta del 7 |
+| Linterna | Encandila de cerca | Se atenúa según lo que tiene delante: las notas y placas se leen |
+| Sonar | Escena que se mira | Se juega: giras el hidrófono hasta centrar los golpes, tres contactos, y después se acercan |
 | Exploración | Sin registro | Papeles leídos, contados al final |
 
 ## Parámetros
