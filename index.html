@@ -127,7 +127,7 @@ h1.title{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(54px,17vw,12
 #dgauge{position:fixed;top:calc(env(safe-area-inset-top) + 20px);left:0;right:0;text-align:center;z-index:3;pointer-events:none;color:#eafffb;text-shadow:0 0 10px rgba(0,0,0,.7)}
 #dgauge i{font-style:normal;font-size:10px;letter-spacing:.3em;opacity:.7}
 #dgauge b{display:block;font-weight:400;font-size:36px;letter-spacing:.06em;margin-top:2px}
-#skip{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 12px);z-index:6;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);font-size:11px;letter-spacing:.2em;padding:10px 12px;border-radius:2px;color:#fff}
+#skip{pointer-events:none;opacity:.6;position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 12px);z-index:6;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);font-size:11px;letter-spacing:.2em;padding:10px 12px;border-radius:2px;color:#fff}
 #load{font-size:11px;letter-spacing:.25em;opacity:.6;margin-top:14px;min-height:14px}
 #sub.radio{font-family:'Share Tech Mono',monospace;color:#c8f5ee;font-size:16px;letter-spacing:.03em}
 #sub.radio .who{color:var(--teal)}
@@ -200,6 +200,26 @@ h1.title{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(54px,17vw,12
 #chap.show i{animation:chapLine 5.2s ease both}
 @keyframes chapIn{0%{opacity:0;transform:translateY(8px);filter:blur(6px)}16%{opacity:1;transform:none;filter:none}78%{opacity:1}100%{opacity:0;filter:blur(4px)}}
 @keyframes chapLine{0%{width:0}30%{width:210px}80%{width:210px}100%{width:0}}
+#wp{position:fixed;left:0;top:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s;will-change:transform}
+#wp.on{opacity:.9}
+#wp i{display:block;width:11px;height:11px;margin:-6px 0 0 -6px;border:1.5px solid var(--teal);transform:rotate(45deg);box-shadow:0 0 10px rgba(63,208,201,.8),inset 0 0 5px rgba(63,208,201,.6);animation:wpP 1.6s ease-in-out infinite}
+#wp b{position:absolute;left:-40px;width:80px;top:10px;text-align:center;font:400 10px 'Share Tech Mono',monospace;letter-spacing:.16em;color:var(--teal);text-shadow:0 0 6px #000,0 0 2px #000}
+#wp.urgent i{border-color:#ffb347;box-shadow:0 0 14px rgba(255,160,60,.95),inset 0 0 6px rgba(255,160,60,.7);animation-duration:.55s;width:14px;height:14px}
+#wp.urgent b{color:#ffcf8a}
+#wp.near{opacity:.45}
+@keyframes wpP{0%,100%{transform:rotate(45deg) scale(1)}50%{transform:rotate(45deg) scale(1.45)}}
+#objd.urgent{color:#ffcf8a}
+#hs{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;font:11px 'Share Tech Mono',monospace;letter-spacing:.25em;color:#fff;text-shadow:0 0 6px #000}
+#hs.on{opacity:1}
+#hs svg{display:block;width:64px;height:64px;margin:0 auto 8px;transform:rotate(-90deg)}
+#hs circle{fill:rgba(0,0,0,.45);stroke:var(--teal);stroke-width:4;stroke-dasharray:176;stroke-dashoffset:176;stroke-linecap:round}
+#itl{display:flex;gap:6px;width:min(88vw,380px);margin:-8px 0 26px;opacity:0;transition:opacity 1.2s}
+#itl.show{opacity:1}
+#itl span{flex:1;border-top:2px solid rgba(63,208,201,.22);padding-top:7px;font:10px 'Share Tech Mono',monospace;letter-spacing:.08em;line-height:1.5;color:rgba(255,255,255,.3);text-align:left;transition:all .8s}
+#itl span b{display:block;font-weight:400;letter-spacing:.2em;font-size:11px}
+#itl span.past{border-color:rgba(63,208,201,.55);color:rgba(255,255,255,.5)}
+#itl span.now{border-color:var(--teal);color:#f2fffd;text-shadow:0 0 10px rgba(63,208,201,.7)}
+#itl span.now b{color:var(--teal)}
 #objd{display:block;margin-top:5px;font:11px 'Share Tech Mono',monospace;letter-spacing:.22em;color:var(--teal);text-shadow:0 0 8px #000,0 0 2px #000;min-height:13px;font-style:normal}
 #logb{pointer-events:auto;cursor:pointer;display:inline-block;margin-top:8px;padding:3px 8px;font:10px 'Share Tech Mono',monospace;letter-spacing:.18em;color:#cfe;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:3px}
 #pause{background:rgba(0,6,8,.9)}
@@ -245,6 +265,8 @@ h1.title{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(54px,17vw,12
   </div>
 </div>
 <div id="obj" class="hidden"><span id="objtxt"></span><i id="objd"></i></div>
+<div id="wp"><i></i><b></b></div>
+<div id="hs"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/></svg>SALTANDO LA INTRODUCCIÓN</div>
 <div id="chap"><small id="chn"></small><b id="cht"></b><i></i></div>
 <canvas id="sonv"></canvas>
 <div id="sub"></div>
@@ -281,11 +303,12 @@ h1.title{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(54px,17vw,12
     <text x="233" y="86" fill="#ff5a44" stroke="none" font-size="7" text-anchor="middle" letter-spacing="2">SELLADO · 3 ADENTRO</text>
     <text x="100" y="86" fill="#3fd0c9" stroke="none" font-size="7" text-anchor="middle" letter-spacing="2" opacity=".7">K-417 «ZARYA»</text>
   </svg>
+  <div id="itl"><span><b>1983</b>el 7 se inunda<br>con tres adentro</span><span><b>1984 – 1988</b>cada 14 de octubre<br>vuelven los golpes</span><span><b>1989 · HOY</b>te traen a ti<br>a cerrar el caso</span></div>
   <p id="i1"></p>
-  <small>TOCA PARA SEGUIR</small>
+  <small>TOCA PARA SEGUIR · MANTÉN APRETADO PARA SALTAR</small>
 </div>
 <div id="dgauge" class="hidden"><i>ГЛУБИНА · PROFUNDIDAD</i><b id="dg">0 m</b></div>
-<button id="skip" class="hidden">SALTAR ▸</button>
+<div id="skip" class="hidden">MANTÉN APRETADO PARA SALTAR ▸</div>
 
 <div id="note" class="screen hidden"><div class="paper"><h3 id="nt"></h3><p id="no" class="orig"></p><h4 id="nh">LO QUE ENTIENDO</h4><p id="nb"></p><small>toca para cerrar</small></div></div>
 <div id="pause" class="screen hidden"><h2>PAUSA</h2><p>TOCA PARA SEGUIR</p><div id="log"></div></div>
@@ -801,7 +824,7 @@ function updateLamps(dt) {
       if (Math.sin(T * 9 + L.ph * 5) > .975) k *= .25;
       L.color.copy(C_RED);
     } else if (mode === 'chase') {
-      k = (Math.sin(T * 6.5 - L.z * .35) > .2) ? 1 : .03;
+      k = (Math.sin(T * 6.5 + L.z * .35) > .2) ? 1 : .16; // la ola de luz corre hacia popa: hacia la palanca
       L.color.copy(C_EMER);
     }
     if (G.flick > 0) k *= Math.random() < .5 ? .05 : 1;
@@ -835,23 +858,100 @@ const beamVol = new THREE.Mesh(BEAM_GEO, volMat(0)); beamVol.material.uniforms.u
 const _fwd = new THREE.Vector3(0, 0, -1);
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion();
 function flashOn() { return G.light && G.bat > 0 && G.kill <= 0; }
+// distancia a lo primero que toca el haz: la caja del pasillo, las compuertas, el 7 y los muebles
+function beamDist(o, d) {
+  let t = 12; const hit = v => { if (v > .04 && v < t) t = v; };
+  if (d.y < -1e-3) hit(-o.y / d.y); else if (d.y > 1e-3) hit((2.6 - o.y) / d.y);
+  if (o.x < -1.17) {
+    if (d.x < -1e-3) hit((-5 - o.x) / d.x);
+    if (Math.abs(d.z) > 1e-3) hit(((d.z > 0 ? C7Z + 1.7 : C7Z - 1.7) - o.z) / d.z);
+    if (d.x > 1e-3) { const v = (-1.25 - o.x) / d.x; if (Math.abs(o.z + d.z * v - C7Z) > .6) hit(v); else hit((1.6 - o.x) / d.x); }
+  } else {
+    if (d.x > 1e-3) hit((1.6 - o.x) / d.x);
+    if (d.x < -1e-3) { const v = (-1.6 - o.x) / d.x; if (c7.cur > .5 && Math.abs(o.z + d.z * v - C7Z) < .6) hit((-5 - o.x) / d.x); else hit(v); }
+    if (Math.abs(d.z) > 1e-3) {
+      hit(((d.z > 0 ? Z0 : Z1) - o.z) / d.z);
+      for (const D of doors) { const v = (D.z - o.z) / d.z; if (v <= 0) continue; if (D.cur < .5 || Math.abs(o.x + d.x * v) > .6 || o.y + d.y * v > 2.05) hit(v); }
+    }
+  }
+  for (const b of solids) { // losa en planta, hasta 1,3 m de alto
+    let t0 = 0, t1 = t;
+    for (const [p0, dd, lo, hi] of [[o.x, d.x, b.x0, b.x1], [o.z, d.z, b.z0, b.z1], [o.y, d.y, 0, 1.3]]) {
+      if (Math.abs(dd) < 1e-4) { if (p0 < lo || p0 > hi) { t0 = 1; t1 = 0; break; } continue; }
+      let a = (lo - p0) / dd, c = (hi - p0) / dd; if (a > c) { const x = a; a = c; c = x; }
+      if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) break;
+    }
+    if (t0 <= t1) hit(t0);
+  }
+  return t;
+}
+let FLK = 1;
 function updateFlash(dt) {
   camera.getWorldDirection(_v);
   spotDir.lerp(_v, 1 - Math.exp(-dt * 11)).normalize();
   _v2.set(.16, -.18, 0).applyQuaternion(camera.quaternion).add(camera.position);
   spot.position.copy(_v2);
   spot.target.position.copy(_v2).addScaledVector(spotDir, 5);
+  // de cerca el haz quemaba lo que hay que leer: se atenúa para que a 40 cm llegue la misma luz que a 2,4 m
+  FLK += (clamp(Math.pow(beamDist(_v2, spotDir) / 2.4, 1.5), .05, 1) - FLK) * (1 - Math.exp(-dt * 8));
   let I = 0;
   if (G.spark > 0) { G.spark -= dt; I = Math.sin(T * 83) > .1 ? rnd(2, 9) : 0; }
   else if (flashOn()) {
-    I = 16;
+    I = 16 * FLK;
     if (G.bat < 15) I *= (Math.sin(T * 31) > -.3 ? 1 : .15) * (.5 + G.bat / 30);
     else if (Math.random() < .004) I *= .3;
   }
   if (state === 'jump') I = Math.sin(T * 70) > -.2 ? 7 + rnd(-2, 3) : 0;
   spot.intensity = I;
   beamVol.visible = FX.lvl > 0 && I > .5;
-  if (beamVol.visible) { beamVol.position.copy(_v2); beamVol.quaternion.setFromUnitVectors(_fwd, spotDir); beamVol.material.uniforms.uK.value = Math.min(1, I / 16) * .1; beamVol.material.uniforms.uT.value = T; }
+  if (beamVol.visible) { beamVol.position.copy(_v2); beamVol.quaternion.setFromUnitVectors(_fwd, spotDir); beamVol.material.uniforms.uK.value = Math.min(1, I / (16 * FLK)) * (.04 + .06 * FLK); beamVol.material.uniforms.uT.value = T; }
+}
+
+/* --- el brazo izquierdo: aparece cada vez que tocas, sujetas o giras algo (la derecha lleva la linterna) --- */
+const GS = { lean: 0, ear: 0, nod: 0, tap: 0, dir: new THREE.Vector3(0, 0, -1) };
+const ARM = (() => {
+  const g = new THREE.Group(), LY = 3;
+  const sleeve = new THREE.MeshStandardMaterial({ color: 0x1b2329, roughness: .78 }), cuffM = new THREE.MeshStandardMaterial({ color: 0x2c363c, roughness: .7 }), skin = new THREE.MeshStandardMaterial({ color: 0x7b5d4e, roughness: .85 });
+  const add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); par.add(m); return m; };
+  add(new THREE.CylinderGeometry(.037, .055, .52, 12), sleeve, 0, 0, .31).rotation.x = -Math.PI / 2;
+  add(new THREE.CylinderGeometry(.041, .041, .05, 12), cuffM, 0, 0, .05).rotation.x = -Math.PI / 2;
+  add(new THREE.BoxGeometry(.084, .028, .1), skin, 0, 0, -.045);
+  const fingers = [];
+  for (let i = 0; i < 4; i++) {
+    const pv = new THREE.Group(); pv.position.set(-.032 + i * .0213, 0, -.093); g.add(pv);
+    add(new THREE.BoxGeometry(.0175, .019, .046), skin, 0, 0, -.023, pv);
+    const p2 = new THREE.Group(); p2.position.set(0, 0, -.046); pv.add(p2); add(new THREE.BoxGeometry(.016, .017, .04 - (i === 0 || i === 3 ? .006 : 0)), skin, 0, 0, -.019, p2);
+    fingers.push([pv, p2]);
+  }
+  const th = new THREE.Group(); th.position.set(.044, -.004, -.02); th.rotation.y = -.75; g.add(th); add(new THREE.BoxGeometry(.021, .021, .062), skin, 0, 0, -.031, th);
+  g.traverse(o => { o.layers.set(LY); o.castShadow = false; o.frustumCulled = false; });
+  camera.add(g); camera.layers.enable(LY); g.visible = false;
+  const glow = new THREE.PointLight(0xffe2c4, 0, 1.3, 2); glow.position.set(-.02, -.06, -.22); camera.add(glow); // rebote de la linterna: la mano nunca queda negra
+  return { g, fingers, th, glow, a: 0, grip: 0, jab: 0, prog: 0, wheel: false, pos: new THREE.Vector3(), tl: new THREE.Vector3(-.1, -.3, -.6) };
+})();
+const ELB = new THREE.Vector3(-.25, -.4, .06), ARM_REST = new THREE.Vector3(-.3, -.8, -.1), _a1 = new THREE.Vector3(), _a2 = new THREE.Vector3();
+function updateArm(dt) {
+  const A = ARM, playing = state === 'play' || state === 'wake', f = playing ? G.force : null, c = playing && !f ? cand : null;
+  GS.tap = Math.max(0, GS.tap - dt);
+  const on = playing && ((c && held.act) || (f && held.act) || GS.tap > 0);
+  A.a += ((on ? 1 : 0) - A.a) * (1 - Math.exp(-dt * (on ? 12 : 6)));
+  A.g.visible = A.a > .02; A.glow.intensity = A.g.visible ? A.a * (flashOn() ? .3 : .2) : 0; if (!A.g.visible) return;
+  if (c) { A.tl.set(c.x, c.y, c.z); camera.worldToLocal(A.tl); A.wheel = /rueda|válvula|siete|aire|cubierta/i.test(c.label); A.prog = c.prog || 0; }
+  else if (f) { A.tl.set(-.1, -.38, -.55); A.wheel = false; A.prog = f.prog || 0; }
+  // la mano llega hasta donde da el brazo
+  _a2.copy(A.tl).sub(ELB); const d = Math.max(.01, _a2.length()); _a2.multiplyScalar(clamp(d - .05, .3, .58) / d).add(ELB);
+  _a2.z = Math.min(_a2.z, -.34); _a2.y = Math.max(_a2.y, _a2.z * .32); _a2.x = clamp(_a2.x, -.2, .05); // siempre dentro del cuadro, sobre los botones
+  A.jab = Math.max(0, A.jab - dt * 5);
+  _a2.z -= A.jab * .05; _a2.y -= A.wheel ? 0 : A.prog * .07;
+  if (held.act) { _a2.x += Math.sin(T * 37) * .0025; _a2.y += Math.sin(T * 29) * .0025; }
+  A.pos.lerpVectors(ARM_REST, _a2, smooth(clamp(A.a, 0, 1)));
+  A.g.position.copy(A.pos);
+  _a1.copy(A.pos).sub(ELB).normalize();
+  A.g.quaternion.setFromUnitVectors(_fwd, _a1);
+  A.g.rotateZ(.55 + (A.wheel ? A.prog * 2.6 : 0) + A.jab * .6);
+  A.grip += ((held.act ? 1 : .3) - A.grip) * (1 - Math.exp(-dt * 12));
+  for (const [p1, p2] of A.fingers) { p1.rotation.x = -(.15 + A.grip * .75); p2.rotation.x = -(.2 + A.grip * 1.0); }
+  A.th.rotation.z = -A.grip * .5;
 }
 
 /* ============================================================
@@ -1121,7 +1221,7 @@ function buildProps() {
   solid(-1.3, -.82, -20.05, -18.75);
   const n2 = mk(BOX(.21, .005, .29), M.paper, -.3, .01, -18.2); n2.rotation.y = -.7;
   act({ id: 'note2', x: -.3, y: .05, z: -18.2, label: 'Leer informe', mesh: n2, onDone: () => showNote('med') });
-  act({ id: 'prime', x: -.9, y: 1.0, z: -19.4, label: 'Cebar combustible', hold: 1.4, en: () => !G.energy && !G.prime, onDone: () => { G.prime = true; AU.hiss(new THREE.Vector3(-1, .8, -19.4)); voNow('prime'); }, onHold: p => { if (Math.random() < .08) AU.thud(null, .08); } });
+  act({ id: 'prime', x: -.9, y: 1.0, z: -19.4, label: 'Cebar combustible', hold: 1.4, en: () => !G.energy && !G.prime, onDone: () => { G.prime = true; props.genLever.rotation.z = 0; for (let i = 0; i < 4; i++) props['g' + i].material.color.setHex(0xcdf7a8); AU.hiss(new THREE.Vector3(-1, .8, -19.4)); voNow('prime'); }, onHold: p => { if (Math.random() < .08) AU.thud(null, .08); if (!G.energy) props.genLever.rotation.z = -Math.abs(Math.sin(p * 9.4)) * .22; for (let i = 0; i < 4; i++) props['g' + i].material.color.setHex(p * 4.2 > i + .4 ? 0xcdf7a8 : 0x4f8a72); } });
   act({ id: 'gen', x: -.9, y: 1.0, z: -19.4, label: 'Arrancar el auxiliar', timing: true, hold: 2.3, win: [.66, .86], once: true, en: () => G.prime && !G.energy, onDone: onEnergy, onFail: genFail, onHold: p => { props.genLever.rotation.z = -p * 1.1; } });
 
   /* --- Sección 3: ojo de buey + soporte vital --- */
@@ -1853,11 +1953,12 @@ const AU = {
 let state = 'menu', T = 0;
 { const b0 = AU.bang; AU.bang = function (pos, v = 1) { const d = pos && pos.isVector3 ? pos.distanceTo(camera.position) : 0; FX.kick = Math.max(FX.kick, clamp(v, 0, 1.2) / (1 + d * .12)); return b0.call(this, pos, v); }; }
 // capítulos: la estructura de la historia, a la vista
-function chapter(n, t) { const c = $('chap'); $('chn').textContent = 'CAPÍTULO ' + n; $('cht').textContent = t; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
+function chapter(n, t, when) { const c = $('chap'); $('chn').textContent = 'CAPÍTULO ' + n + (when ? ' · ' + when : ''); $('cht').textContent = t; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
 // bitácora: lo que ya sabes, en limpio (pausa)
 const LOG = [
   [() => true, '1983 · El compartimento 7 se inundó con tres marineros adentro. Alguien selló la puerta. Golpearon cuarenta minutos.'],
-  [() => true, '1989 · Eres Hale, acústico. Te trajeron a firmar que esos golpes son «ruido del casco».'],
+  [() => true, '1983 · El compartimento 7 se inundó con tres hombres adentro. Alguien selló la puerta. Desde entonces, cada 14 de octubre a las 03:00, golpean.'],
+  [() => true, 'HOY, 1989 · Eres Hale, experto en sonido. Te trajeron a firmar que esos golpes son «ruido del casco». Tu contacto, el capitán Bélov, estaba a bordo aquella noche.'],
   [() => G.woke, 'La cúpula cedió contigo adentro. La tripulación te dio por muerto y evacuó. Estás solo, a 412 metros.'],
   [() => G.energy, 'Bélov está vivo en la cápsula. El Zarya hace agua: si no lo haces subir, no sales.'],
   [() => G.listened, 'Detrás de la puerta soldada del 7, una voz pide que abran.'],
@@ -1972,15 +2073,15 @@ const C7POS = new THREE.Vector3(-1.5, 1.2, C7Z);
 };/*/VO*/
 // objetivos: qué hacer, por qué y hacia dónde (popa = hacia la escotilla de escape)
 const OBJ = {
-  gen: 'Sin energía no hay radio ni aire · arranca el auxiliar en máquinas, a popa',
+  gen: 'Sin energía no hay radio ni aire · arranca el motor auxiliar en máquinas, pasillo adelante',
   radio: 'Bélov está vivo · escucha la radio',
-  listen: 'Los golpes vienen del 7 · pega la oreja a su puerta, a babor en máquinas',
+  listen: 'Los golpes vienen del 7 · pega la oreja a su puerta, en máquinas',
   o2: 'El aire se acaba · restaura el oxígeno en soporte vital, pasando la 2.ª compuerta',
-  away: 'Son casi las 03:00 · aléjate del 7',
+  away: 'Son casi las 03:00 · no hay nada que hacer: espera',
   sonar: '¿Es el casco? · escúchalo en la sala de sonar, pasando la 3.ª compuerta',
   open: 'El aire para subir está en el 7 · vuelve a máquinas y ábrelo',
   air: 'Abre el aire de emergencia · al fondo del 7',
-  exit: 'Sube a cubierta · escotilla de escape, al fondo a popa',
+  exit: 'Sube a cubierta · la escotilla de escape, al fondo del pasillo',
 };
 const BLURBS = {
   o2x: 'Sin energía no hay presión. Primero el auxiliar.',
@@ -2043,40 +2144,88 @@ function hint(t, d = 5) { const h = $('hint'); h.innerHTML = t; h.classList.add(
 function obj(t, quiet) { const e = $('objtxt'); if (e.textContent === t) return; const fresh = !quiet || !e.textContent.startsWith(t.slice(0, 12)); e.textContent = t; if (!fresh) return; NUD.t = 0; NUD.lv = 0; const o = $('obj'); o.classList.remove('flash'); void o.offsetWidth; o.classList.add('flash'); }
 /* --- no perderse: si no avanzas, Hale piensa hacia dónde; después los golpes te llaman desde ahí --- */
 const NUD = { t: 0, lv: 0 };
+// siempre hay un destino o, si toca esperar, una palabra que lo dice: la guía nunca queda en blanco
 function guideTarget() {
-  if (G.lock || G.h03 === 1 || G.flood || (G.ballast && !G.surfaced) || SC.on || LS.t >= 0) return null;
-  if (G.surfaced) return { x: 0, z: Z1 + .6, d: 'La escotilla de escape. Al fondo, a popa.', how: 'MANTÉN el botón sobre la escotilla' };
-  if (G.c7open && !G.air) return { x: -4.4, z: C7Z, d: 'Al fondo del siete. La rueda del aire, abajo.', how: 'MANTÉN el botón sobre la rueda' };
-  if (G.reveal && !G.c7open) return { x: -1.35, z: C7Z, d: 'El siete. En máquinas, la puerta de babor.', how: 'MANTÉN el botón sobre la rueda del 7' };
-  if (G.h03 === 2 && !G.sonar) return { x: -.82, z: -37.15, d: 'El sonar. Pasando la tercera compuerta, a la izquierda.', how: 'Toca los auriculares sobre la mesa' };
+  if (state !== 'play' || SC.on || LS.t >= 0) return null;
+  const inC7 = P.x < -1.17;
+  // desde adentro del 7 la línea recta atraviesa el casco: primero la puerta
+  const out = g => inC7 ? Object.assign({}, g, { x: -.8, y: 1.2, z: C7Z, via: 'SAL DEL 7', d: 'Primero salir del siete. Después: ' + g.d }) : g;
+  if (G.surfaced) return out({ x: 0, y: 1.15, z: Z1 + .6, d: 'La escotilla de escape. Al fondo del pasillo.', how: 'MANTÉN el botón sobre la escotilla' });
+  if (G.ballast) return null;
+  if (G.flood === 1) return out({ x: 1.15, y: 1.2, z: -44.3, urgent: 1, d: 'La palanca amarilla. Al fondo del pasillo, a la derecha, pasando el sonar.', how: 'MANTÉN el botón sobre la palanca amarilla' });
+  if (G.lock) return null;
+  if (G.h03 === 1) return H3.ph === 'turn' ? { x: -1.35, y: 1.08, z: C7Z, urgent: 1, d: 'La rueda del siete. En máquinas.', how: 'MANTÉN el botón sobre la rueda y no sueltes' } : null;
+  if (G.c7open && !G.air) return inC7 ? { x: -4.7, y: .62, z: C7Z, d: 'La rueda del aire. Al fondo del siete, abajo.', how: 'MANTÉN el botón sobre la rueda' } : { x: -1.35, y: 1.2, z: C7Z, via: 'ENTRA AL 7', d: 'Entra al siete. La rueda del aire está al fondo.', how: 'Camina hacia adentro: la rueda está al fondo, abajo' };
+  if (G.reveal && !G.c7open) return { x: -1.35, y: 1.08, z: C7Z, d: 'El siete. En máquinas, la puerta roja.', how: 'MANTÉN el botón sobre la rueda del 7' };
+  if (G.h03 === 2 && !G.sonar) return { x: -.82, y: .82, z: -37.15, d: 'El sonar. Pasando la tercera compuerta, a la izquierda.', how: 'Toca los auriculares sobre la mesa' };
   if (G.oxygen) return null;
-  if (G.listened && G.o2Go) return { x: 1.15, z: -32.4, d: 'Soporte vital. Pasando la segunda compuerta, la válvula a la derecha.', how: 'TOCA rápido el botón para girar la válvula' };
-  if (G.walk === 2 && !G.listened) return { x: -1.35, z: C7Z, d: 'La puerta soldada. En máquinas, a babor.', how: 'MANTÉN el botón sobre la puerta' };
-  if (!G.energy) return { x: -.9, z: -19.4, d: 'Máquinas. Pasando la primera compuerta, a la izquierda.', how: G.prime ? 'MANTÉN y SUELTA en lo verde' : 'Primero ceba el combustible: MANTÉN el botón' };
+  if (G.listened && G.o2Go) return { x: 1.15, y: 1.25, z: -32.4, d: 'Soporte vital. Pasando la segunda compuerta, la válvula roja a la derecha.', how: 'TOCA rápido el botón para girar la válvula' };
+  if (G.walk === 2 && !G.listened) return { x: -1.35, y: 1.3, z: C7Z, d: 'La puerta soldada del 7. En máquinas.', how: 'MANTÉN el botón sobre la puerta' };
+  if (!G.energy) return { x: -.9, y: 1.0, z: -19.4, d: 'Máquinas. Pasando la primera compuerta, el panel a la izquierda.', how: G.prime ? 'MANTÉN y SUELTA en lo verde' : 'Primero ceba el combustible: MANTÉN el botón' };
   return null;
+}
+// cuando no hay adónde ir, qué toca: escuchar, esperar, aguantar
+function guideWait() {
+  if (G.ballast && !G.surfaced) return '▲ SUBIENDO · SUJÉTATE';
+  if (LS.t >= 0 || G.walk === 1) return '◌ ESCUCHA';
+  if (G.h03 === 1) return '◌ …';
+  if (G.oxygen && G.h03 === 0) return '◌ ESPERA · YA SON LAS TRES';
+  if (G.energy && !G.walk || G.listened && !G.o2Go || G.sonar && !G.reveal) return '◌ ESCUCHA LA RADIO';
+  return '◌ ESPERA';
 }
 function guideLine(g) {
   const dz = g.z - P.z, m = Math.round(Math.hypot(g.x - P.x, dz));
-  return m < 3 ? g.d : `${g.d} (${m} m ${dz < 0 ? 'a popa' : 'a proa'})`;
+  return m < 3 ? g.d : `${g.d} (a ${m} m)`;
 }
-let objdTxt = '';
+let objdTxt = '', objdUrg = false;
 function objDir(g) {
-  let t = '';
+  let t = guideWait();
   if (g) {
     const dx = g.x - P.x, dz = g.z - P.z, m = Math.hypot(dx, dz);
-    if (m < 2.6) t = '● AQUÍ';
-    else { const f = (-Math.sin(P.yaw) * dx - Math.cos(P.yaw) * dz) / m, r = (Math.cos(P.yaw) * dx - Math.sin(P.yaw) * dz) / m; t = (f > .6 ? '▲' : f < -.6 ? '▼ ATRÁS ·' : r > 0 ? '▶' : '◀') + ' ' + Math.round(m) + ' m'; }
+    if (m < 2.6 && !g.via) t = '● AQUÍ';
+    else { const f = (-Math.sin(P.yaw) * dx - Math.cos(P.yaw) * dz) / m, r = (Math.cos(P.yaw) * dx - Math.sin(P.yaw) * dz) / m; t = (f > .6 ? '▲' : f < -.6 ? '▼ DATE VUELTA ·' : r > 0 ? '▶' : '◀') + ' ' + Math.max(1, Math.round(m)) + ' m' + (g.via ? ' · ' + g.via : ''); }
   }
   if (t !== objdTxt) { objdTxt = t; $('objd').textContent = t; }
+  const u = !!(g && g.urgent); if (u !== objdUrg) { objdUrg = u; $('objd').classList.toggle('urgent', u); }
+}
+// marcador sobre el destino: se ve a través de los mamparos y, si queda fuera de la vista, se pega al borde
+const wpE = $('wp'), wpB = wpE.querySelector('b');
+const wpGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x3fd0c9, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+wpGlow.scale.set(.42, .42, 1); wpGlow.visible = false; scene.add(wpGlow);
+let wpCls = '', wpTxt = '';
+function updateWaypoint(g) {
+  const on = !!g;
+  let cls = on ? 'on' : '';
+  wpGlow.visible = on;
+  if (on) {
+    _v.set(g.x, g.y ?? 1.2, g.z); const m = _v.distanceTo(camera.position);
+    wpGlow.position.copy(_v); wpGlow.material.color.setHex(g.urgent ? 0xffa040 : 0x3fd0c9); wpGlow.material.opacity = (g.urgent ? .5 : .28) + .22 * Math.sin(T * (g.urgent ? 9 : 3.4));
+    _v.project(camera);
+    let sx = _v.x, sy = _v.y;
+    if (_v.z > 1) { sx = -sx; sy = -sy; const l = Math.max(Math.abs(sx), .001); sx = sx / l * .84; sy = clamp(sy / l * .84, -.3, .25); }
+    sx = clamp(sx, -.84, .84); sy = clamp(sy, -.42, .4);
+    wpE.style.transform = `translate(${((sx * .5 + .5) * innerWidth).toFixed(1)}px,${((-sy * .5 + .5) * innerHeight).toFixed(1)}px)`;
+    const t = Math.max(1, Math.round(m)) + ' m'; if (t !== wpTxt) { wpTxt = t; wpB.textContent = t; }
+    if (g.urgent) cls += ' urgent'; if (m < 2.2) cls += ' near';
+  }
+  if (cls !== wpCls) { wpCls = cls; wpE.className = cls; }
 }
 function updateGuide(dt) {
-  const g = guideTarget(); objDir(g); if (!g) { NUD.t = 0; return; }
-  NUD.t += dt; const near = Math.hypot(g.x - P.x, g.z - P.z) < 2.6;
-  if (near && NUD.t > 22 && NUD.lv < 9) { NUD.lv = 9; hint(g.how, 5); return; }
+  const g = guideTarget(); objDir(g); updateWaypoint(g); if (!g) { NUD.t = 0; return; }
+  NUD.t += dt; const near = Math.hypot(g.x - P.x, g.z - P.z) < 2.6 && !g.via;
+  // con el agua subiendo no hay tiempo para pistas lentas
+  if (G.flood === 1) {
+    if (near) { if (NUD.lv < 9) { NUD.lv = 9; hint(g.how, 6); } return; }
+    if (NUD.lv === 0 && NUD.t > 1.4) { NUD.lv = 1; hint('Sal del siete y corre hasta el fondo del pasillo<br>Sigue las luces y el rombo naranja', 7); }
+    else if (NUD.lv === 1 && NUD.t > 10) { NUD.lv = 2; hint((COARSE ? 'Empuja el control hasta el borde para correr' : 'Shift para correr') + '<br>La palanca amarilla está al fondo, a la derecha', 7); }
+    else if (NUD.lv === 2 && NUD.t > 20) { NUD.lv = 3; hint('Sigue derecho por el pasillo · ' + Math.round(Math.hypot(g.x - P.x, g.z - P.z)) + ' m hasta la palanca', 6); }
+    return;
+  }
+  if (near && NUD.t > 9 && NUD.lv < 9) { NUD.lv = 9; hint(g.how, 6); return; }
   if (near) return;
-  if (NUD.lv === 0 && NUD.t > 25 && T > subEnd + .5 && !subQ.length) { NUD.lv = 1; think(guideLine(g), 4.2); }
-  else if (NUD.lv === 1 && NUD.t > 50) { NUD.lv = 2; AU.knock(new THREE.Vector3(g.x, 1.3, g.z), 3, .55); G.flick = Math.max(G.flick, .15); if (T > subEnd) later(1.6, () => think('Los golpes… vienen de allá.', 3)); }
-  else if (NUD.lv === 2 && NUD.t > 80) { NUD.lv = 3; NUD.t = 50; AU.knock(new THREE.Vector3(g.x, 1.3, g.z), 3, .6); think(guideLine(g), 4.2); }
+  if (NUD.lv === 0 && NUD.t > 16 && T > subEnd + .5 && !subQ.length) { NUD.lv = 1; think(guideLine(g), 4.2); hint('Sigue el rombo: marca adónde ir', 4); }
+  else if (NUD.lv === 1 && NUD.t > 40) { NUD.lv = 2; AU.knock(new THREE.Vector3(g.x, 1.3, g.z), 3, .55); G.flick = Math.max(G.flick, .15); if (T > subEnd) later(1.6, () => think('Los golpes… vienen de allá.', 3)); }
+  else if (NUD.lv === 2 && NUD.t > 65) { NUD.lv = 3; NUD.t = 40; AU.knock(new THREE.Vector3(g.x, 1.3, g.z), 3, .6); think(guideLine(g), 4.2); }
 }
 // tocar el objetivo: Hale piensa hacia dónde ir (o repite lo último que se dijo)
 $('obj').addEventListener('pointerdown', e => {
@@ -2099,6 +2248,7 @@ $('note').addEventListener('pointerdown', e => {
 });
 function pickBattery() { G.bat = Math.min(100, G.bat + 45); AU.ok(); say('Batería nueva. +45% de luz.', 2.2); }
 function hudShow(on) {
+  if (!on) { wpE.className = wpCls = ''; wpGlow.visible = false; }
   for (const id of ['hud', 'obj', 'cross', 'joy', 'lamp', 'act']) $(id).classList.toggle('hidden', !on);
 }
 function clockStr() {
@@ -2269,6 +2419,15 @@ function updateCamera(dt) {
   let y = P.y + Math.sin(P.bob * 2) * .035 * bobA, x = P.x + Math.cos(P.bob) * .025 * bobA;
   camera.position.set(x, y, P.z);
   let yaw = P.yaw, pitch = P.pitch, roll = Math.cos(P.bob) * .006 * bobA;
+  // cada cosa que tocas mueve el cuerpo: te inclinas hacia ella, y al terminar asientes
+  if (cand) GS.dir.set(cand.x - x, (cand.y - y) * .7, cand.z - P.z).normalize();
+  GS.lean += ((((cand && held.act) || GS.tap > 0) && !G.force ? 1 : 0) - GS.lean) * (1 - Math.exp(-dt * 7));
+  if (GS.lean > .003) camera.position.addScaledVector(GS.dir, .15 * GS.lean);
+  GS.nod = Math.max(0, GS.nod - dt * 2.6); if (GS.nod > 0) pitch -= Math.sin(GS.nod * Math.PI) * .05;
+  // la oreja contra la puerta del 7: la cabeza se ladea y la mejilla queda pegada al acero
+  const earT = LS.t >= 0 ? 1 : cand && cand.id === 'listen' ? cand.prog * .55 : 0;
+  GS.ear += (earT - GS.ear) * (1 - Math.exp(-dt * 4.5));
+  if (GS.ear > .003) { camera.position.x += (-1.04 - camera.position.x) * GS.ear; camera.position.y -= .14 * GS.ear; roll += .38 * GS.ear; }
   if (G.shake > 0) { const s = G.shake * G.shake * .06; yaw += rnd(-s, s); pitch += rnd(-s, s); roll += rnd(-s, s); G.shake = Math.max(0, G.shake - dt * 1.4); }
   pitch += Math.sin(T * .7) * .004; // respiración
   if (G.tilt) { pitch += G.tilt * .5; roll += G.tilt * .4; }
@@ -2326,10 +2485,10 @@ function updateInteract(dt) {
   else zone.style.opacity = 0;
   const finish = (hide) => {
     const a = cand; a.done = a.once; if (a.once) G.picked.push(a.id); if (hide && a.mesh) a.mesh.visible = false;
-    AU.hold(null); AU.crank(null); held.act = false; cand = null; vib(30); ring.style.strokeDashoffset = 358; a.onDone();
+    AU.hold(null); AU.crank(null); held.act = false; cand = null; vib(30); ring.style.strokeDashoffset = 358; GS.nod = 1; GS.tap = .5; ARM.jab = 1; a.onDone();
   };
   if (cand.mash) {
-    if (held.tap) { held.tap = false; cand.prog = Math.min(1, cand.prog + cand.mash); AU.squeak(.12 + cand.prog * .2); vib(12); }
+    if (held.tap) { held.tap = false; cand.prog = Math.min(1, cand.prog + cand.mash); AU.squeak(.12 + cand.prog * .2); vib(12); GS.tap = .45; ARM.jab = 1; }
     if (cand.prog >= 1) { ring.style.strokeDashoffset = 0; finish(false); return; }
     cand.prog = Math.max(0, cand.prog - dt * (cand.decay || .1));
     cand.onHold && cand.onHold(cand.prog, dt);
@@ -2356,7 +2515,7 @@ function updateInteract(dt) {
     return;
   }
   if (!cand.hold) {
-    if (held.tap) { held.tap = false; const a = cand; if (a.once) { a.done = true; if (a.mesh) a.mesh.visible = false; G.picked.push(a.id); } a.onDone(); }
+    if (held.tap) { held.tap = false; const a = cand; GS.tap = .6; GS.nod = 1; ARM.jab = 1; AU.step(.09); if (a.once) { a.done = true; if (a.mesh) a.mesh.visible = false; G.picked.push(a.id); } a.onDone(); }
     return;
   }
   held.tap = false;
@@ -2382,7 +2541,7 @@ function startWake() {
   G.lightMode = 'emer'; hudShow(false); $('act').classList.remove('hidden'); $('act').classList.add('off');
   const fw = $('fxwake'); fw.style.opacity = 1;
   const fb = $('fxb'); fb.style.transition = 'opacity .4s'; fb.style.opacity = 0;
-  $('endtxt').classList.remove('hidden'); $('et').innerHTML = '02:52<br><span style="font-size:13px;letter-spacing:.3em;opacity:.6">412 m</span>';
+  $('endtxt').classList.remove('hidden'); $('et').innerHTML = '<span style="font-size:12px;letter-spacing:.3em;opacity:.6">DIEZ HORAS DESPUÉS</span><br>02:52<br><span style="font-size:13px;letter-spacing:.3em;opacity:.6">412 m</span>';
   setTimeout(() => $('et').classList.add('show'), 60);
   AU.tinnitus(9); AU.muffle(320, .02);
 }
@@ -2406,7 +2565,7 @@ function updateWake(dt) {
   updateCamera(dt);
 }
 function finishWake() {
-  chapter('II', '412 METROS'); state = 'play'; G.woke = true; P.y = 1.62; hudShow(true); $('act').classList.add('off');
+  chapter('II', '412 METROS', '02:52'); state = 'play'; G.woke = true; P.y = 1.62; hudShow(true); $('act').classList.add('off');
   obj(OBJ.gen);
   vo('wake2'); vo('wake3'); vo('wake4');
   later(1.2, () => hint(matchMedia('(pointer:coarse)').matches ? 'Izquierda: moverte (al borde corres) · Derecha: mirar<br>Prende la linterna: el botón de la derecha' : 'WASD: moverte · Shift: correr<br>F: prende la linterna', 6));
@@ -2462,8 +2621,8 @@ function listenScene() {
 const LS = { t: -1 };
 function updateListen(dt) { // la cámara se queda pegada a la puerta
   if (LS.t < 0) return; LS.t += dt;
-  const k = 1 - Math.exp(-dt * 3); let dy = (Math.PI / 2 - .25) - P.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-  P.yaw += dy * k; P.pitch += (-.02 - P.pitch) * k;
+  const k = 1 - Math.exp(-dt * 3); let dy = .7 - P.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); // de costado: la puerta llena el lado izquierdo
+  P.yaw += dy * k; P.pitch += (.04 - P.pitch) * k;
 }
 
 /* --- ojo de buey: el vidrio es un espejo --- */
@@ -2506,7 +2665,7 @@ function onOxygen() {
 /* --- 03:00: la rueda del siete gira sola --- */
 const H3 = { t: 0, open: 0, ph: '', bang: 0, hold: 0, said: {} };
 function start03() {
-  chapter('III', 'LAS TRES'); G.h03 = 1; G.clockStop = true; G.t03 = G.tclock; subQ.length = 0; Object.assign(H3, { t: 0, open: 0, ph: 'pre', bang: 0, hold: 0, said: {} });
+  chapter('III', 'LAS TRES', '03:00'); G.h03 = 1; G.clockStop = true; G.t03 = G.tclock; subQ.length = 0; Object.assign(H3, { t: 0, open: 0, ph: 'pre', bang: 0, hold: 0, said: {} });
   AU.vent(false); AU.hum(false); AU.power(false); AU.thud(null, 1); G.lightMode = 'off'; G.kill = 999; G.shake = .4; vib(80);
   pushOutOfDoor(2, 1); setDoor(2, false);
   later(1.3, () => { G.lightMode = 'red'; AU.red(1); G.kill = 0; });
@@ -2651,7 +2810,7 @@ function updateFlood(dt) {
   FL.t += dt; G.wl = clamp(FL.t / 34, 0, 1);
   props.flood.position.y = lerp(.03, 1.7, G.wl); props.floodU.uTime.value = T;
   AU.water(.55 + G.wl * .45);
-  obj(`¡Corre a la palanca de lastre, a popa junto al sonar! · agua ${Math.round(G.wl * 100)}%`, true);
+  obj(`¡El agua sube! · corre al fondo del pasillo y baja la palanca amarilla · agua ${Math.round(G.wl * 100)}%`, true);
   if (G.wl > .55 && !G.said.gasp) { G.said.gasp = 1; AU.breath(.2); }
   if (G.wl >= 1) die('flood');
 }
@@ -2661,7 +2820,7 @@ const BL = { t: -1 };
 function startBlow() {
   chapter('V', 'ARRIBA');
   G.ballast = true; G.flood = 2; BL.t = 0; AU.alarm(false); AU.whoosh(12); AU.thud(null, 1.2); G.shake = 1; vib([200, 80, 400]);
-  G.lightMode = 'emer'; obj('Sujétate'); later(1.2, () => voNow('blow1'));
+  G.lightMode = 'emer'; obj('El Zarya sube · sujétate'); later(1.2, () => voNow('blow1'));
 }
 function updateBlow(dt) {
   if (BL.t < 0) return;
@@ -2685,7 +2844,7 @@ const DEATHS = {
 function die(kind) {
   state = 'dead'; deaths++; svClose(true); AU.alarm(false); AU.hold(null); AU.hum(false); AU.red(0); AU.water(0); AU.muffle(); AU.opStop && AU.opStop();
   if (AU.vcur) try { AU.vcur.stop(); } catch (e) {}
-  hudShow(false); GH.g.visible = false; $('act').classList.add('hidden');
+  hudShow(false); GH.g.visible = false; $('act').classList.add('hidden'); updateWaypoint(null);
   $('dh').textContent = DEATHS[kind][0]; $('dp').textContent = DEATHS[kind][1];
   $('dead').classList.remove('hidden');
 }
@@ -3202,7 +3361,7 @@ function tick(dt, real) {
     updateListen(dt); updatePort(dt); update03(dt); updateAmbient(dt); updateGuide(dt); tickSubs();
   } else if (state === 'jump' || state === 'ending') { updateCamera(dt); if (state === 'ending') tickSubs(); }
   if (!inOpening()) {
-    updateC7(dt); updateLamps(dt); updateFlash(dt); updateParticles(dt); updateDoors(dt); updateSonar(dt); updateSelf(); updateMirrors();
+    updateC7(dt); updateLamps(dt); updateFlash(dt); updateArm(dt); updateParticles(dt); updateDoors(dt); updateSonar(dt); updateSelf(); updateMirrors();
     const ph = T % 1.9; props.drop.visible = ph < .62; props.drop.position.set(0, 2.5 - ph * ph * 6.4, -.9);
     if (state === 'play') updateHUD(dt);
     if (props.fly) props.fly.rotation.y += dt * (G.energy && G.lightMode === 'power' ? 9 : 0);
@@ -3217,7 +3376,7 @@ function tick(dt, real) {
    ============================================================ */
 function currentObjective() {
   if (G.surfaced) return OBJ.exit;
-  if (G.air) return '¡Corre a la palanca de lastre!';
+  if (G.air) return '¡El agua sube! · corre al fondo del pasillo y baja la palanca amarilla';
   if (G.c7open) return OBJ.air;
   if (G.reveal) return OBJ.open;
   if (G.h03 === 2) return OBJ.sonar;
@@ -3252,7 +3411,7 @@ function startGame(s) {
   setDoor(0, true, true); setDoor(1, !!G.listened, true); setDoor(2, G.h03 === 2, true); setDoor(3, !!G.surfaced, true);
   G.lightMode = G.energy ? 'power' : 'emer';
   AU.hum(G.energy); AU.vent(G.energy); AU.red(0); AU.alarm(false); AU.water(G.c7open ? .12 : 0); AU.muffle(20000, .05);
-  props.genLever.rotation.z = G.energy ? -1.1 : 0; props.bLever.rotation.z = 0; props.kWheel.rotation.x = 0; props.c7wheel.rotation.x = 0;
+  props.genLever.rotation.z = G.energy ? -1.1 : 0; for (let i = 0; i < 4; i++) props['g' + i].material.color.setHex(G.prime ? 0xcdf7a8 : 0x4f8a72); props.bLever.rotation.z = 0; props.kWheel.rotation.x = 0; props.c7wheel.rotation.x = 0;
   props.flood.visible = false; props.flood.position.y = .03;
   props.crt.u.uOvK.value = 1; props.crt.u.uK.value = .07;
   ['dead', 'end', 'note', 'pause', 'sign'].forEach(id => $(id).classList.add('hidden')); $('sub').style.zIndex = ''; clearTimeout(SG.to); SG.step = 0; $('endtxt').classList.add('hidden');
@@ -3266,18 +3425,20 @@ function startGame(s) {
 
 // el expediente, antes de subir a cubierta: lo que pasó, quién eres y qué vienes a firmar
 const INTRO = [
-  ['14.10.1983 · 03:00', 'El compartimento 7 del submarino soviético K&#8209;417&nbsp;«Zarya» se inunda.<br>Tres marineros quedan adentro.<br>El oficial de guardia cierra la puerta para salvar el barco.'],
-  ['EL INFORME', 'Golpearon la puerta durante cuarenta minutos.<br>La Flota escribió: «ruido del casco».<br>Desde entonces, cada 14 de octubre, a las tres, los golpes vuelven.'],
-  ['1989 · TÚ', 'Eres el Dr. Thomas Hale, acústico estadounidense.<br>Te invitaron a bordo para escuchar los golpes<br>y firmar que son ruido del casco.'],
-  ['K&#8209;417 «ZARYA»', 'Mar de Barents<br>14 de octubre de 1989 · 16:40'],
+  ['HACE SEIS AÑOS · 14.10.1983 · 03:00', 'El compartimento 7 del submarino soviético K&#8209;417&nbsp;«Zarya» se inunda.<br>Tres marineros quedan adentro.<br>Alguien cierra la puerta para salvar el barco.', 0],
+  ['DESDE ENTONCES', 'Golpearon cuarenta minutos. Nadie abrió.<br>La Flota soldó la puerta y escribió: «ruido del casco».<br>Pero cada 14 de octubre, a las tres, los golpes vuelven.', 1],
+  ['HOY · 14.10.1989', 'Eres el Dr. Thomas Hale, experto en sonido, estadounidense.<br>La Flota te trajo a escuchar esos golpes<br>y a firmar que no son nada.', 2],
+  ['TU CONTACTO · EL CAPITÁN BÉLOV', 'Te recibe en cubierta y después te guía por radio.<br>Estaba a bordo aquella noche de 1983.<br>Hay algo que prefiere que no escuches.', 2],
+  ['K&#8209;417 «ZARYA» · MAR DE BARENTS', 'Hoy, 14 de octubre de 1989 · 16:40<br>Faltan diez horas para las tres.', 2],
 ];
-let introTO = 0, introI = 0;
+let introTO = 0, introI = 0, chapTO = 0;
 function showIntro(i = 0) {
   introI = i; clearTimeout(introTO);
-  const p = $('i1'); p.classList.remove('show'); $('isub').classList.toggle('show', i < 3);
+  const p = $('i1'), last = i === INTRO.length - 1; p.classList.remove('show'); $('isub').classList.toggle('show', !last); $('itl').classList.add('show');
+  [...$('itl').children].forEach((e, k) => { e.className = k === INTRO[i][2] ? 'now' : k < INTRO[i][2] ? 'past' : ''; });
   setTimeout(() => { p.innerHTML = `<em>${INTRO[i][0]}</em>${INTRO[i][1]}`; p.classList.add('show'); }, i ? 450 : 40);
-  AU.ping(i === INTRO.length - 1 ? .22 : .1, 1.5);
-  introTO = setTimeout(nextIntro, i === INTRO.length - 1 ? 3000 : 7000);
+  AU.ping(last ? .22 : .1, 1.5);
+  introTO = setTimeout(nextIntro, last ? 4200 : 7500);
 }
 function nextIntro() {
   if (state !== 'intro') return;
@@ -3287,7 +3448,30 @@ function endIntro() {
   if (state !== 'intro') return; clearTimeout(introTO);
   startOpening();
 }
-$('intro').addEventListener('pointerdown', e => { e.preventDefault(); nextIntro(); });
+/* --- mantener la pantalla apretada salta todo hasta el despertar (tarjetas, cubierta y descenso) --- */
+const HS = { id: null, x: 0, y: 0, t0: 0, raf: 0, held: false };
+const hsOK = () => state === 'intro' || state === 'deck' || state === 'dive';
+function hsStop() { HS.id = null; cancelAnimationFrame(HS.raf); $('hs').classList.remove('on'); $('hs').querySelector('circle').style.strokeDashoffset = 176; }
+function hsTick() {
+  if (HS.id === null) return; if (!hsOK()) return hsStop();
+  const u = (performance.now() - HS.t0) / 1000;
+  if (u > .45) { HS.held = true; $('hs').classList.add('on'); $('hs').querySelector('circle').style.strokeDashoffset = 176 * (1 - clamp((u - .45) / 2.1, 0, 1)); }
+  if (u > 2.55) { hsStop(); skipToWake(); return; }
+  HS.raf = requestAnimationFrame(hsTick);
+}
+addEventListener('pointerdown', e => {
+  if (!hsOK() || HS.id !== null || (e.target.closest && e.target.closest('#act,#lamp'))) return;
+  HS.id = e.pointerId; HS.x = e.clientX; HS.y = e.clientY; HS.t0 = performance.now(); HS.held = false; HS.raf = requestAnimationFrame(hsTick);
+}, true);
+addEventListener('pointermove', e => { if (e.pointerId === HS.id && Math.hypot(e.clientX - HS.x, e.clientY - HS.y) > 14) hsStop(); }, true);
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (e.pointerId === HS.id) hsStop(); }, true);
+function skipToWake() {
+  if (!hsOK()) return; clearTimeout(introTO); clearTimeout(chapTO); $('chap').classList.remove('show');
+  if (state === 'intro') { $('intro').classList.add('hidden'); state = 'deck'; }
+  endOpening();
+}
+// un toque corto pasa la tarjeta; uno largo es el salto
+$('intro').addEventListener('pointerup', e => { e.preventDefault(); if (!HS.held) nextIntro(); });
 $('start').addEventListener('click', () => {
   AU.init(); AU.loadVoices();
   try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {}
@@ -3899,7 +4083,7 @@ const ramp = (a, b, x) => clamp((x - a) / (b - a), 0, 1);
 function diveDepth(t) { for (let i = 1; i < DIVE_K.length; i++) if (t <= DIVE_K[i][0]) { const a = DIVE_K[i - 1], b = DIVE_K[i]; return lerp(a[1], b[1], (t - a[0]) / (b[0] - a[0])); } return 400; }
 
 function startOpening() {
-  state = 'deck'; hudShow(false); setTimeout(() => chapter('I', 'EL ENCARGO'), 1800);
+  state = 'deck'; hudShow(false); chapTO = setTimeout(() => chapter('I', 'EL ENCARGO', 'HOY · 16:40'), 1800);
   Object.assign(O, { d2: 0, yaw: 0, pitch: -.3, t: 0, D: 0, hatch: 0, opened: false, openT: 0, cut: -1, ev: {}, drag: -9, clock: 0, said: 0, ck: 0 });
   deckG.visible = true; diveG.visible = false;
   OS.fog.color.setHex(0xa69a92); OS.fog.density = .026; oFog.uFog.value.copy(OS.fog.color); oFog.uFogD.value = .021;
@@ -3914,7 +4098,7 @@ function startOpening() {
   }
   OS.environment = O.env;
   $('intro').classList.add('hidden'); $('dgauge').classList.add('hidden');
-  $('skip').classList.toggle('hidden', !SEEN());
+  $('skip').classList.remove('hidden'); setTimeout(() => { if (state === 'deck') $('skip').style.opacity = .28; }, 9000); $('skip').style.opacity = '';
   const fb = $('fxb'); fb.style.transition = 'none'; fb.style.opacity = 1;
   requestAnimationFrame(() => { fb.style.transition = 'opacity 2s'; fb.style.opacity = 0; });
   $('cross').classList.remove('hidden');
@@ -4108,7 +4292,7 @@ function updateDive(dt) {
 function endOpening() {
   if (state !== 'deck' && state !== 'dive') return;
   try { localStorage.setItem('abismo_v2', '1'); } catch (e) {}
-  for (const id of ['dgauge', 'skip']) $(id).classList.add('hidden'); svClose(true); O.wb = null;
+  for (const id of ['dgauge', 'skip']) $(id).classList.add('hidden'); svClose(true); O.wb = null; clearTimeout(chapTO); timers.length = 0; subQ.length = 0; if (AU.vcur) try { AU.vcur.stop(); } catch (e) {}
   $('act').querySelector('circle.ring').style.strokeDashoffset = 358; $('actlbl').innerHTML = ''; $('sub').className = '';
   deckG.visible = diveG.visible = false; G.shake = 0; held.act = false;
   renderer.domElement.style.filter = ''; $('fxvig').style.opacity = 0; $('fxwater').style.transform = 'translateY(105%)';
@@ -4116,7 +4300,6 @@ function endOpening() {
   const fb = $('fxb'); fb.style.transition = 'none'; fb.style.opacity = 1;
   startGame(null);
 }
-$('skip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); endOpening(); });
 
 /* grano de película */
 {
@@ -4151,7 +4334,7 @@ window.ABISMO = {
   reveal: () => { window.ABISMO.post03(); G.sonar = true; confession(); },
   flood: () => { window.ABISMO.reveal(); G.c7open = true; c7.cur = 1; startFlood(); },
   blow: () => { window.ABISMO.flood(); startBlow(); }, rescue: () => startRescue(), rescued: () => rescued(), sign: () => { $('fxb').style.opacity = 1; startSign(); }, air: () => airDone(),
-  O, c7, said: SAID, skip: () => endOpening(), wake: () => finishWake(), dive: t => { startDive(); O.t = t || 0; }, ft: on => { FT = on ? [] : null; return FT; }, get FT() { return FT; },
+  O, c7, said: SAID, skip: () => skipToWake(), guide: () => guideTarget(), ARM, GS, beamDist, get FLK() { return FLK; }, spot, listen: () => listenScene(), wake: () => finishWake(), dive: t => { startDive(); O.t = t || 0; }, ft: on => { FT = on ? [] : null; return FT; }, get FT() { return FT; },
   SIGNS, get subQ() { return subQ; }, get subEnd() { return subEnd; }, renderer, dv, SELF, GH, humans, ghostBehind, camera, scene, V3: (x, y, z) => new THREE.Vector3(x, y, z), CR: pts => new THREE.CatmullRomCurve3(pts), acts, held, props, H3, RS, get cand() { return cand; }, doors, AU, VO,
 };
 </script>
