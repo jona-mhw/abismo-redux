@@ -20,7 +20,21 @@ Juega en https://jona-mhw.github.io/abismo-redux/ (con audífonos). Mobile first
 | Sonar | Escena que se mira | Se juega: giras el hidrófono hasta centrar los golpes, tres contactos, y después se acercan. Hale los cuenta en voz alta y Bélov, por radio, pide que lo dejes |
 | Exploración | Sin registro | Papeles leídos, contados al final |
 
+## Versión «cuerpo» (24-12-2026, en prueba)
+
+| Qué | Cómo se juega |
+|---|---|
+| Rodillas | El golpe de la puerta del 7 y el final de las 03:00 te botan. Te levantas respirando: mantener y soltar en lo verde, tres veces, contando como Annie |
+| Nervios | Sin barra: tiembla la linterna, se cierra la vista, late la pantalla. El miedo y correr gastan aire; correr sin parar te deja sin piernas |
+| Fugas | Mientras Bélov habla por radio, revientan cañerías y hay que cerrar las llaves |
+| No respires | En el apagón, después de cada golpe hay un silencio en que te escuchan: aguantar el aire y no moverse. Tres errores y caes |
+| Las 03:00 | Cada tercer tirón te suelta las manos: hay que soltar y volver a agarrar |
+
+Probar en el PC: `JUGAR.cmd`. Prueba automática y muda: `node tools/bot.mjs a [torpe|lento] [movil] [desde=golpes]` (de a dos como máximo; pide playwright-core global).
+
 ## Parámetros
+
+- `?desde=radio|golpes|puerta|tres` parte en esa escena. `?mudo` juega sin sonido.
 
 - `?nofx` apaga el postproceso.
 - `?hq` desactiva la bajada automática de calidad.

@@ -154,7 +154,7 @@ h1.title{font-family:'Cinzel',serif;font-weight:800;font-size:clamp(54px,17vw,12
 #fxvig{--r:62%;position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse 150% 75% at 50% 50%,transparent var(--r),rgba(0,0,0,.94) calc(var(--r) + 28%))}
 .paper.long p{font-size:14.5px;line-height:1.5}
 /* pantallas angostas: el HUD de la derecha no se sale */
-@media (max-width:460px){.bar{width:62px}.stat b{min-width:32px}.sys{padding:2px 4px;font-size:9px}#systems{gap:4px}#right{font-size:10px;letter-spacing:.08em}#clock{font-size:12px;letter-spacing:.1em}}
+@media (max-width:460px){#hint{left:5%;right:98px}.bar{width:62px}.stat b{min-width:32px}.sys{padding:2px 4px;font-size:9px}#systems{gap:4px}#right{font-size:10px;letter-spacing:.08em}#clock{font-size:12px;letter-spacing:.1em}}
 /* el objetivo se toca: Hale piensa hacia dónde ir */
 #obj span{pointer-events:auto;cursor:pointer}
 #obj span:after{content:' ?';opacity:.45;font-size:11px}
@@ -450,9 +450,9 @@ function updateFX(dt, sc) {
   rpass.scene = sc;
   FX.kick *= Math.exp(-dt * 5.5);
   const inside = sc === scene, dive = state === 'dive', fear = clamp(G.fear || 0, 0, 1), red = G.h03 === 1 ? 1 : 0;
-  const wobT = dive ? .55 : (inside && G.flood === 1 ? .9 : 0);
+  const wobT = dive ? .55 : (inside && G.flood === 1 ? .9 : inside ? (FX.wet || 0) * 2.2 + (BODY.st === 'knees' ? 1.4 : 0) : 0);
   FX.wob = lerp(FX.wob, wobT, Math.min(1, dt * 2));
-  FXU.uT.value = T; FXU.uKick.value = FX.kick; FXU.uWob.value = FX.wob;
+  FXU.uT.value = T; FXU.uKick.value = FX.kick + BODY.beat * BODY.n * .16; FXU.uWob.value = FX.wob;
   FXU.uCA.value = .0011 + fear * .0035 + red * .003 + (G.shake || 0) * .004;
   FXU.uGrain.value = inside ? .075 : .035; FXU.uVig.value = inside ? .55 : .3;
   FXU.uSat.value = lerp(FXU.uSat.value, inside ? 1.08 - fear * .25 : 1.12, Math.min(1, dt * 2));
@@ -887,7 +887,7 @@ function beamDist(o, d) {
 }
 let FLK = 1;
 function updateFlash(dt) {
-  camera.getWorldDirection(_v);
+  camera.getWorldDirection(_v); { const n = BODY.n * BODY.n * .05; _v.x += Math.sin(T * 31) * n; _v.y += Math.sin(T * 27.7) * n; } // la mano tiembla
   spotDir.lerp(_v, 1 - Math.exp(-dt * 11)).normalize();
   _v2.set(.16, -.18, 0).applyQuaternion(camera.quaternion).add(camera.position);
   spot.position.copy(_v2);
@@ -933,7 +933,7 @@ const ELB = new THREE.Vector3(-.25, -.4, .06), ARM_REST = new THREE.Vector3(-.3,
 function updateArm(dt) {
   const A = ARM, playing = state === 'play' || state === 'wake', f = playing ? G.force : null, c = playing && !f ? cand : null;
   GS.tap = Math.max(0, GS.tap - dt);
-  const on = playing && ((c && held.act) || (f && held.act) || GS.tap > 0);
+  const on = playing && (BODY.st === 'fall' || BODY.st === 'knees' || (c && held.act) || (f && held.act) || GS.tap > 0);
   A.a += ((on ? 1 : 0) - A.a) * (1 - Math.exp(-dt * (on ? 12 : 6)));
   A.g.visible = A.a > .02; if (!A.g.visible) return;
   if (c) { A.tl.set(c.x, c.y, c.z); camera.worldToLocal(A.tl); A.wheel = /rueda|válvula|siete|aire|cubierta/i.test(c.label); A.prog = c.prog || 0; }
@@ -949,7 +949,7 @@ function updateArm(dt) {
   _a1.copy(A.pos).sub(ELB).normalize();
   A.g.quaternion.setFromUnitVectors(_fwd, _a1);
   A.g.rotateZ(.55 + (A.wheel ? A.prog * 2.6 : 0) + A.jab * .6);
-  A.grip += ((held.act ? 1 : .3) - A.grip) * (1 - Math.exp(-dt * 12));
+  A.grip += ((BODY.st ? -.12 : held.act ? 1 : .3) - A.grip) * (1 - Math.exp(-dt * 12));
   for (const [p1, p2] of A.fingers) { p1.rotation.x = -(.15 + A.grip * .75); p2.rotation.x = -(.2 + A.grip * 1.0); }
   A.th.rotation.z = -A.grip * .5;
 }
@@ -1952,7 +1952,7 @@ const AU = {
    ESTADO DEL JUEGO
    ============================================================ */
 let state = 'menu', T = 0;
-{ const b0 = AU.bang; AU.bang = function (pos, v = 1) { const d = pos && pos.isVector3 ? pos.distanceTo(camera.position) : 0; FX.kick = Math.max(FX.kick, clamp(v, 0, 1.2) / (1 + d * .12)); return b0.call(this, pos, v); }; }
+{ const b0 = AU.bang; AU.bang = function (pos, v = 1) { const d = pos && pos.isVector3 ? pos.distanceTo(camera.position) : 0; FX.kick = Math.max(FX.kick, clamp(v, 0, 1.2) / (1 + d * .12)); if (v > .75) jolt(v / (1 + d * .25)); return b0.call(this, pos, v); }; }
 // capítulos: la estructura de la historia, a la vista
 function chapter(n, t, when) { const c = $('chap'); $('chn').textContent = 'CAPÍTULO ' + n + (when ? ' · ' + when : ''); $('cht').textContent = t; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
 // bitácora: lo que ya sabes, en limpio (pausa)
@@ -1977,7 +1977,7 @@ function fillLog() {
 }
 const READ = new Set();
 const G0 = () => ({
-  woke: false, energy: false, prime: false, fails: 0, oxygen: false, oxyT: 0, ballast: false, o2: 100, bat: 100, light: false, lampTry: 2, spark: 0, picked: [],
+  woke: false, energy: false, prime: false, fails: 0, oxygen: false, oxyT: 0, ballast: false, o2: 70, bat: 100, light: false, lampTry: 2, spark: 0, picked: [],
   seenEye: false, enteredD: false, contact: -1, lightMode: 'emer', flick: 0, kill: 0, shake: 0, fear: 0, chase: false,
   lampSaid: false, c7seen: false, c7open: false, c7in: false, call: 0, walk: 0, listened: 0, t03: 0, air: false, flood: 0, wl: 0, surfaced: false, tilt: 0, h03: 0, sonar: false, reveal: false, kingRoute: false, king: false,
   tclock: 0, clockStop: false, lock: false, held: false, noise: 0, lumpGone: false, said: {}, mirror: 0, hand: 0, port: 0, mimic: 0,
@@ -2175,13 +2175,15 @@ function guideRaw() {
   if (G.oxygen) return null;
   if (G.listened && G.o2Go) return { x: .5, mx: 1.2, y: 1.25, z: -32.4, d: 'Soporte vital. Pasando la segunda compuerta, la válvula roja a la derecha.', how: 'TOCA rápido el botón para girar la válvula' };
   if (G.walk === 2 && !G.listened) return { x: -1.35, y: 1.3, z: C7Z, d: 'La puerta soldada del 7. En máquinas.', how: 'MANTÉN el botón sobre la puerta' };
+  if (LK.open()) { const l = LK.items.filter(l => l.on).sort((a, b) => Math.abs(a.z - P.z) - Math.abs(b.z - P.z))[0]; return { x: l.x > 0 ? .5 : -.5, mx: l.x, y: l.y, z: l.z, urgent: 1, d: 'La llave que pierde agua.', how: 'Ponte al lado de la llave roja y ciérrala con el botón' }; }
   if (!G.energy) return { x: -.9, y: 1.0, z: -19.4, d: 'Máquinas. Pasando la primera compuerta, el panel a la izquierda.', how: G.prime ? 'MANTÉN y SUELTA en lo verde' : 'Primero ceba el combustible: MANTÉN el botón' };
   return null;
 }
 // cuando no hay adónde ir, qué toca: escuchar, esperar, aguantar
 function guideWait() {
   if (G.ballast && !G.surfaced) return '▲ SUBIENDO · SUJÉTATE';
-  if (LS.t >= 0 || G.walk === 1) return '◌ ESCUCHA';
+  if (BODY.st) return '◌ RESPIRA'; if (G.walk === 1) return KW.near ? '◌ NO RESPIRES' : '◌ ESCUCHA';
+  if (LS.t >= 0) return '◌ ESCUCHA';
   if (G.h03 === 1) return '◌ …';
   if (G.oxygen && G.h03 === 0) return '◌ ESPERA · YA SON LAS TRES';
   if (G.energy && !G.walk || G.listened && !G.o2Go || G.sonar && !G.reveal) return '◌ ESCUCHA LA RADIO';
@@ -2410,6 +2412,7 @@ function updatePlayer(dt) {
   if (keys.KeyQ) P.yaw += dt * 2; // giro con teclado opcional
   const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
   let sp = 2.0 * (run ? 1.75 : 1) * (my < 0 ? .65 : 1);
+  if (BODY.spent && run) sp *= .66; if (BODY.st) sp = 0;
   if (G.o2 < 15) sp *= .8;
   if (G.lock) sp = 0;
   if (G.flood === 1) sp *= 1 - G.wl * .5; // el agua frena
@@ -2445,6 +2448,9 @@ function updateCamera(dt) {
   if (GS.ear > .003) { camera.position.x += (-1.04 - camera.position.x) * GS.ear; camera.position.y -= .14 * GS.ear; roll += .38 * GS.ear; }
   if (G.shake > 0) { const s = G.shake * G.shake * .06; yaw += rnd(-s, s); pitch += rnd(-s, s); roll += rnd(-s, s); G.shake = Math.max(0, G.shake - dt * 1.4); }
   pitch += Math.sin(T * .7) * .004; // respiración
+  { const B = BODY, k = B.k; // el cuerpo: sacudidas, temblor y las rodillas en el suelo
+    camera.position.y += B.jy * .5 - k * .98 + (B.st === 'knees' ? Math.sin(T * 1.6) * .012 + B.br * .05 : 0); roll += B.jr * .5 + k * .1; pitch += B.jy * .5;
+    pitch = lerp(pitch, -.62 + B.br * .16 + B.good * .07, k); const n = B.n * .0035; yaw += Math.sin(T * 23) * n; pitch += Math.sin(T * 19.3) * n; }
   if (G.tilt) { pitch += G.tilt * .5; roll += G.tilt * .4; }
   camera.rotation.set(pitch, yaw, roll);
 }
@@ -2462,11 +2468,12 @@ function updateInteract(dt) {
     const lbl = f.label + `<small>${f.breath ? (G.held ? 'NO SUELTES' : 'MANTÉN') : 'MANTÉN'}</small>`;
     if ($('actlbl').innerHTML !== lbl) $('actlbl').innerHTML = lbl;
     held.tap = false;
+    if (f.kneel) { kneelHold(dt, btn, ring, zone); return; }
     if (f.breath) {
       const was = G.held; G.held = held.act && !G.gasp;
       if (G.held && !was) { AU.muffle(650, .2); vib(20); }
       if (!G.held && was) { AU.muffle(20000, .3); AU.breath(.17); }
-      ring.style.strokeDashoffset = 358 * (1 - (G.held ? G.o2 / 100 : 0));
+      ring.style.strokeDashoffset = 358 * (1 - KW.lung);
       return;
     }
     f.prog = f.prog || 0;
@@ -2493,7 +2500,7 @@ function updateInteract(dt) {
   btn.classList.toggle('off', !cand);
   $('cross').classList.toggle('on', !!cand);
   if (!cand) { ring.style.strokeDashoffset = 358; zone.style.opacity = 0; held.tap = false; return; }
-  const sub = cand.mash ? 'TOCA RÁPIDO' : cand.timing ? 'SUELTA EN LO VERDE' : cand.hold ? 'MANTÉN' : '';
+  const sub = cand.mash ? 'TOCA RÁPIDO' : cand.timing ? 'SUELTA EN LO VERDE' : cand.sub ? cand.sub : cand.hold ? 'MANTÉN' : '';
   const lbl = cand.label + (sub ? `<small>${sub}</small>` : '');
   if ($('actlbl').innerHTML !== lbl) $('actlbl').innerHTML = lbl;
   if (cand.timing) { zone.style.opacity = 1; zone.style.strokeDasharray = `${(cand.win[1] - cand.win[0]) * 358} 358`; zone.style.strokeDashoffset = -cand.win[0] * 358; }
@@ -2540,6 +2547,124 @@ function updateInteract(dt) {
   ring.style.strokeDashoffset = 358 * (1 - cand.prog);
   if (cand.prog >= 1) finish(false);
 }
+
+/* ============================================================
+   CUERPO: nervios, cansancio, sacudidas y caer de rodillas
+   La interfaz del miedo es el cuerpo: no hay barra. Los nervios hacen temblar la linterna, cierran la vista y gastan aire.
+   ============================================================ */
+const BODY = { n: 0, sta: 1, spent: false, puff: 0, beat: 0, k: 0, st: '', t: 0, good: 0, miss: 0, need: 3, br: 0, was: false, dark: 0, lines: null, onUp: null, jy: 0, jr: 0, vy: 0, vr: 0 };
+const BR_WIN = [.68, .94];
+function bodyReset() { Object.assign(BODY, { n: 0, sta: 1, spent: false, puff: 0, beat: 0, k: 0, st: '', t: 0, good: 0, miss: 0, br: 0, was: false, dark: 0, lines: null, onUp: null, jy: 0, jr: 0, vy: 0, vr: 0 }); $('fxvig').style.opacity = 0; }
+// un golpe fuerte empuja el cuerpo: las rodillas ceden un poco y vuelven
+function jolt(v) { if (state !== 'play') return; BODY.vy -= v * .9; BODY.vr += (Math.random() < .5 ? -1 : 1) * v * .55; }
+function memory(t, d = 2.6, who = 'ANNIE · RECUERDO') { showSub({ t, d, who, cls: 'think' }); }
+// caer de rodillas: solo en momentos elegidos. Te levantas tú, respirando.
+function fallKnees(o = {}) {
+  if (state !== 'play' || BODY.st) return;
+  Object.assign(BODY, { st: 'fall', t: 0, good: 0, miss: 0, br: 0, was: false, need: o.need || 3, lines: o.lines || null, onUp: o.onUp || null, onBreath: o.onBreath || null });
+  G.lock = true; G.force = { label: 'Respira', kneel: true }; held.act = false; AU.hold(null); AU.muffle(520, .25); AU.breath(.2); BODY.n = 1; vib([60, 30, 160]);
+}
+function updateBody(dt) {
+  const B = BODY; B.t += dt; B.beat *= Math.exp(-dt * 7);
+  // nervios: suben rápido con el susto o la oscuridad, bajan lento con luz y calma
+  const dark = !flashOn() && (G.lightMode === 'off' || G.lightMode === 'emer') ? .45 : 0;
+  const tg = clamp(Math.max(G.fear * .9, dark, G.h03 === 1 ? .8 : 0, G.flood === 1 ? .8 : 0, LK.open() ? .55 : 0, (30 - G.o2) / 30), 0, 1);
+  if (B.st !== 'up' && B.st !== 'fall') B.n += clamp(tg - B.n, -dt * .05, dt * .5);
+  // cansancio: correr sin parar te deja sin piernas
+  const run = P.moving > 2.4; B.sta = clamp(B.sta + dt * (run ? -.1 : .19), 0, 1);
+  if (B.sta <= 0 && !B.spent) { B.spent = true; once('spent', () => think('Las piernas… no me dan.', 2.6)); }
+  if (B.spent && B.sta > .4) B.spent = false;
+  B.puff -= dt; if ((B.sta < .5 || B.n > .75) && !G.held && !B.st && B.puff < 0) { B.puff = lerp(1.9, 3, B.sta); AU.breath(.05 + (1 - B.sta) * .09); }
+  // resorte de las sacudidas
+  B.vy += (-B.jy * 90 - B.vy * 11) * dt; B.jy += B.vy * dt; B.vr += (-B.jr * 80 - B.vr * 9) * dt; B.jr += B.vr * dt;
+  if (B.st === 'fall') {
+    const u = clamp(B.t / .5, 0, 1); B.k = u * u;
+    if (u >= 1) { B.st = 'knees'; B.t = 0; AU.thud(null, .9); AU.step(.4); G.shake = Math.max(G.shake, .7); vib([140]); hint('Respira: MANTÉN para tomar aire y SUELTA en lo verde', 6); }
+  } else if (B.st === 'up') {
+    B.k = 1 - smooth(clamp(B.t / 1.3, 0, 1));
+    if (B.t >= 1.3) { B.st = ''; B.k = 0; const f = B.onUp; B.onUp = null; f && f(); }
+  }
+  // la vista se cierra: en el suelo depende de cuántas respiraciones llevas
+  const dk = B.st === 'fall' || B.st === 'knees' ? 1 - B.good / B.need * .8 - B.br * .25 : B.n > .55 ? (B.n - .55) * .8 : 0;
+  B.dark += (dk - B.dark) * (1 - Math.exp(-dt * 3.5));
+  const v = $('fxvig'); v.style.opacity = clamp(B.dark * 1.15, 0, 1).toFixed(3); v.style.setProperty('--r', (68 - B.dark * 44 - B.beat * 3 * B.n).toFixed(1) + '%');
+}
+// respirar de rodillas: inhalas mientras mantienes, sueltas en lo verde. Tres buenas y te pones de pie.
+function kneelHold(dt, btn, ring, zone) {
+  const B = BODY; btn.classList.toggle('off', B.st !== 'knees'); if (B.st !== 'knees') { zone.style.opacity = 0; held.act = false; return; }
+  const win = B.miss >= 2 ? [.45, .97] : BR_WIN; // nadie se queda en el suelo para siempre
+  zone.style.opacity = 1; zone.style.strokeDasharray = `${(win[1] - win[0]) * 358} 358`; zone.style.strokeDashoffset = -win[0] * 358;
+  const lbl = `Respira ${B.good + 1}/${B.need}<small>${held.act ? 'SUELTA EN LO VERDE' : 'MANTÉN'}</small>`; if ($('actlbl').innerHTML !== lbl) $('actlbl').innerHTML = lbl;
+  const bad = () => { B.miss++; B.br = 0; B.was = false; B.need2 = 0; AU.cough(); G.shake = .4; vib([40, 40, 40]); G.o2 = Math.max(8, G.o2 - 2); };
+  if (held.act) {
+    if (!B.was) AU.breath(.1);
+    B.was = true; B.br += dt / 2; if (B.br >= 1) { held.act = false; bad(); }
+  } else if (B.was) {
+    B.was = false;
+    if (B.br >= win[0] && B.br <= win[1]) {
+      B.good++; B.n = Math.max(.2, B.n - .3); vib(20); AU.breath(.15); AU.muffle(520 + B.good / B.need * 5000, .5);
+      B.lines && B.lines[B.good - 1] && B.lines[B.good - 1](); B.onBreath && B.onBreath(B.good);
+      if (B.good >= B.need) { B.st = 'up'; B.t = 0; G.force = null; G.lock = false; G.fear = 0; B.br = 0; AU.muffle(20000, .6); AU.step(.25); zone.style.opacity = 0; }
+    } else if (B.br > .12) bad();
+    B.br = 0;
+  }
+  ring.style.strokeDashoffset = 358 * (1 - B.br);
+}
+
+/* ============================================================
+   FUGAS: mientras Bélov habla, el casco cede. Hay que cerrar llaves con agua a presión en la cara.
+   ============================================================ */
+const LK_AT = [[1.22, 1.35, -21.05, -1, 'hold'], [-1.22, 1.5, -17.0, 1, 'mash'], [1.22, 1.45, -11.9, -1, 'hold']];
+const LK = { on: false, t: 0, n: 0, w: 0, hs: 0, items: [], open() { return this.items.reduce((a, l) => a + (l.on ? 1 : 0), 0); } };
+function buildLeaks() {
+  const N = 420, rust = new THREE.MeshStandardMaterial({ color: 0x8a2a1c, roughness: .55, metalness: .5 });
+  LK_AT.forEach(([x, y, z, dir, kind], i) => {
+    const wheel = mk(new THREE.TorusGeometry(.12, .017, 8, 22), rust, x, y, z, scene, false); wheel.rotation.y = Math.PI / 2;
+    mk(BOX(.012, .22, .02), rust, 0, 0, 0, wheel, false).rotation.y = Math.PI / 2; mk(BOX(.22, .012, .02), rust, 0, 0, 0, wheel, false);
+    const st = mk(CYL(.02, .02, .2, 8), rust, x - dir * .1, y, z, scene, false); st.rotation.z = Math.PI / 2;
+    const pos = new Float32Array(N * 3), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTex, color: 0xa9dfe4, size: .034, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }));
+    pts.frustumCulled = false; pts.visible = false; scene.add(pts);
+    const seed = Array.from({ length: N }, () => [Math.random(), rnd(-.45, .45), rnd(-.5, .35), rnd(2.2, 3.6)]);
+    const l = { on: false, k: 0, x, y, z, dir, pts, pos, seed, wheel }; LK.items.push(l);
+    l.act = act(Object.assign({ id: 'lk' + i, x, y, z, r: 1.7, label: 'Cerrar la llave', once: false, en: () => l.on, onDone: () => leakShut(l), onHold: p => { l.wheel.rotation.x = -p * 9; if (held.act || GS.tap > .2) { G.shake = Math.max(G.shake, .28); FX.wet = 1; } } },
+      kind === 'mash' ? { mash: .1, decay: .13 } : { hold: 2.6, decay: .35, keep: true }));
+  });
+}
+function leakOpen(i) {
+  const l = LK.items[i]; if (l.on) return; l.on = true; l.act.prog = 0; LK.n++;
+  const p = new THREE.Vector3(l.x, l.y, l.z); AU.bang(p, 1.1); AU.hiss(p); G.shake = Math.max(G.shake, .8); G.flick = .35; G.fear = Math.max(G.fear, .7); vib([120, 40, 80]); leakObj();
+  if (LK.n === 1) hint('Revientan las cañerías: sigue el rombo y cierra las llaves', 6);
+}
+function leakObj() { const n = LK.open(); obj(n ? `El casco cede · cierra ${n > 1 ? 'las llaves' : 'la llave'} de agua${n > 1 ? ` (${n} abiertas)` : ''}` : OBJ.radio, true); }
+function leakShut(l) {
+  l.on = false; LK.shut++; AU.thud(new THREE.Vector3(l.x, l.y, l.z), .5); AU.ok(); leakObj();
+  if (LK.shut >= 5) later(.6, () => { G.fear = 0; think('Aguanta, viejo. Aguanta tú también.', 3); });
+}
+function updateLeaks(dt) {
+  if (LK.on) {
+    LK.t += dt;
+    const i = LK.n; if (i < 5 && (LK.t > [1, 10, 19, 27, 35][i] || (i && LK.shut === i && LK.t > [0, 6, 12, 18, 25][i]))) leakOpen(i % 3); // las primeras vuelven a reventar
+    if (LK.shut >= 5) LK.on = false;
+  }
+  const n = LK.open(); LK.w = clamp(LK.w + dt * (n ? n * .006 : -.006), 0, .32);
+  if (n) { G.o2 = Math.max(12, G.o2 - dt * .28 * n); LK.hs -= dt; if (LK.hs < 0) { LK.hs = .5; const l = LK.items.find(l => l.on); AU.hiss(new THREE.Vector3(l.x, l.y, l.z)); } }
+  if (!G.flood && (n || LK.was)) AU.water(n ? .15 + n * .1 : 0); LK.was = n > 0;
+  if (!G.flood && LK.w > 0) { props.flood.visible = true; props.flood.position.y = .02 + LK.w; props.floodU.uTime.value = T; }
+  FX.wet = Math.max(0, (FX.wet || 0) - dt * 1.3);
+  for (const l of LK.items) {
+    l.k += ((l.on ? 1 - l.act.prog * .75 : 0) - l.k) * (1 - Math.exp(-dt * 6)); l.pts.visible = l.k > .03; if (!l.pts.visible) continue;
+    for (let i = 0; i < l.seed.length; i++) { const q = l.seed[i], t = (q[0] + T * 1.5) % 1 * .62, j = i * 3; l.pos[j] = l.x + l.dir * q[3] * t * l.k; l.pos[j + 1] = Math.max(.03, l.y + q[2] * t - 4.2 * t * t); l.pos[j + 2] = l.z + q[1] * t; }
+    l.pts.geometry.attributes.position.needsUpdate = true; l.pts.material.opacity = .8 * l.k;
+  }
+}
+function leaksReset() { Object.assign(LK, { on: false, t: 0, n: 0, w: 0, hs: 0, shut: 0, was: false }); for (const l of LK.items) { l.on = false; l.k = 0; l.act.prog = 0; l.pts.visible = false; } }
+// la llamada de Bélov: se escucha trabajando
+function radioCall() {
+  vo('call1'); vo('call2', { fn: () => { leaksReset(); LK.on = true; } }); vo('call3', { exp: 90 });
+  vo('call3b', { exp: 90, fn: () => { later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + .6, afterCall); } });
+}
+function afterCall() { if (LK.on || LK.open()) return later(.5, afterCall); G.call = 1; later(1.2, knockWalk); }
 
 /* ============================================================
    EVENTOS DE HISTORIA
@@ -2599,27 +2724,54 @@ function onEnergy() {
   G.energy = true; AU.power(true); AU.ok(); G.flick = 1; props.genLever.rotation.z = -1.1;
   later(1.3, () => { G.lightMode = 'power'; AU.hum(true); AU.vent(true); voNow('energy'); obj(OBJ.radio); checkpoint(); });
   // con energía vuelve la radio: Bélov está vivo, en la cápsula
-  later(4.4, () => { AU.thud(null, .25); vo('call1'); vo('call2'); vo('call3', { exp: 90 }); vo('call3b', { exp: 90, fn: () => { G.call = 1; later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + 1.4, knockWalk); } }); });
+  later(4.4, () => { AU.thud(null, .25); radioCall(); });
 }
 // apagón: los golpes recorren el casco de popa a proa y se detienen en el siete
-const KW = { t: 0, i: 0 };
+// Cada serie de golpes es seguida de un silencio: en ese silencio, lo que sea que golpea escucha. No respires y no te muevas.
+const KW = { t: 0, i: 0, nx: 0, w: -1, heard: 0, bad: false, lung: 1, gasp: 0, near: false, end: false };
+const KW_D = [-22, -13, -6, 3.2, -1.6, 1.2, -4, null]; // metros respecto de ti; null = la puerta del 7
 function knockWalk() {
-  if (G.walk || state !== 'play') return; G.walk = 1; KW.t = 0; KW.i = 0;
+  if (G.walk || state !== 'play') return; G.walk = 1; Object.assign(KW, { t: 0, i: 0, nx: 2.6, w: -1, heard: 0, bad: false, lung: 1, gasp: 0, near: false, end: false });
   AU.bang(D1, 1); G.shake = .7; vib([140, 60, 220]); G.lightMode = 'off'; AU.hum(false); AU.power(false); AU.vent(false); G.fear = 1;
-  later(1.6, () => voNow('walk1'));
+  later(1.6, () => voNow('walk1')); obj('Algo recorre el casco · quédate quieto', true);
 }
+function breathEnd() { if (G.held) AU.muffle(20000, .3); G.held = false; G.gasp = false; if (G.force && G.force.breath) G.force = null; $('act').classList.remove('breath'); }
 function updateKnockWalk(dt) {
-  if (G.walk !== 1) return;
-  KW.t += dt;
-  if (KW.i < 7 && KW.t > 2.2 + KW.i * 1.45) {
-    const u = KW.i / 6, z = lerp(-45, C7Z - .5, u);
-    AU.knock(new THREE.Vector3(KW.i % 2 ? 1.8 : -1.8, 1.3, z), 3, .5 + u * .4); if (KW.i > 3) vib(25); KW.i++;
+  if (G.walk !== 1 || KW.end) return;
+  KW.t += dt; KW.nx -= dt;
+  if (KW.t > 5.2 && !KW.near) {
+    KW.near = true; G.force = { label: 'No respires', breath: true }; held.act = false;
+    if (G.light) lampDie('lampD'); hint('Después de cada golpe, ESCUCHA<br>MANTÉN para aguantar la respiración · no te muevas', 7);
   }
-  if (KW.t > 6.5 && !G.said.lampD) { G.said.lampD = 1; lampDie('lampD'); }
-  if (KW.i >= 7 && KW.t > 13.5) {
-    G.walk = 2; G.lightMode = 'power'; G.flick = .5; AU.hum(true); AU.vent(true); AU.power(true);
-    AU.knock(C7POS, 3, 1); later(.8, () => voNow('walk2')); G.knockAt = 7;
-    obj(OBJ.listen); checkpoint();
+  // pulmones: alcanzan para un silencio y un poco más. Hay que soltar mientras golpea.
+  if (KW.near) {
+    if (KW.gasp > 0) { KW.gasp -= dt; G.gasp = KW.gasp > 0; }
+    KW.lung = clamp(KW.lung + dt * (G.held ? -1 / 4.2 : KW.gasp > 0 ? .1 : 1 / 1.6), 0, 1);
+    if (KW.lung <= 0 && G.held) { KW.gasp = 1.1; G.gasp = true; vib([30, 30, 60]); }
+  }
+  if (KW.w >= 0) { // te escucha
+    KW.w -= dt; if (!KW.bad && KW.w < 1.35 && (!G.held || P.moving > .5)) { KW.bad = true; $('act').classList.add('press'); G.fear = 1; BODY.beat = 1; vib(40); }
+    if (KW.w < 0) {
+      $('act').classList.remove('press');
+      if (KW.bad) {
+        KW.heard++; G.o2 = Math.max(10, G.o2 - 4); const p = camera.position.clone(); p.x += p.x > 0 ? -1.1 : 1.1; AU.bang(p, 1.5); G.shake = 1; vib([200, 60, 200]);
+        if (KW.heard === 1) think('Me oyó.', 1.8);
+        if (KW.heard === 3) { breathEnd(); KW.near = true; KW.w = -1; KW.nx = 1e9; later(.5, () => fallKnees({ need: 2, lines: [() => memory('«Uno, papá.»', 2), () => memory('«Dos.»', 2)], onUp: () => { KW.i = 7; KW.nx = .5; } })); return; }
+      }
+    }
+  }
+  if (KW.nx < 0 && KW.i < KW_D.length) {
+    const d = KW_D[KW.i], last = d === null, side = KW.i % 2 ? 1.8 : -1.8;
+    AU.knock(last ? C7POS : new THREE.Vector3(side, 1.3, clamp(P.z + d, Z1 + 1, Z0 - 1)), 3, last ? 1 : clamp(1.1 - Math.abs(d) * .035, .4, 1.1)); vib(Math.abs(d) < 7 ? [30, 300, 30, 300, 30] : 15);
+    if (!last && KW.i > 1) { KW.w = 2.65; KW.bad = false; } // 1,3 s de golpes para tomar aire y cerrar la boca; 1,35 s de silencio
+    KW.i++; KW.nx = last ? 1e9 : KW.i > 2 ? rnd(3.5, 4.3) : 1.7;
+    if (last) {
+      KW.end = true; breathEnd();
+      later(1.8, () => {
+        G.walk = 2; G.lightMode = 'power'; G.flick = .5; AU.hum(true); AU.vent(true); AU.power(true); voNow('walk2'); G.knockAt = 7; obj(OBJ.listen); checkpoint();
+        if (!KW.heard) later(3, () => think('No me oyó.', 2.4));
+      });
+    }
   }
 }
 // la oreja contra la puerta: alguien pide que abran
@@ -2628,8 +2780,12 @@ function listenScene() {
   later(.9, () => AU.knock(C7POS, 3, .3));
   later(2.6, () => voNow('dead1', { pos: C7POS.clone().setX(-2.4), pad: .6 }));
   later(7.6, () => { AU.bang(C7POS, 1.4); G.shake = 1; vib([200, 50, 200]); G.flick = .4; G.fear = 1; LS.t = -1; });
-  later(8.4, () => {
-    G.lock = false; AU.vent(true); AU.hum(true); voNow('listen1');
+  // el golpe te bota. Annie, que le teme a la oscuridad, aprendió esto de ti
+  later(7.75, () => fallKnees({ need: 3, onUp: afterEar, lines: [() => memory('«Cuando me da miedo cuento, papá. Uno…»', 3), () => memory('«…dos…»', 2.2), () => memory('«…tres. ¿Ves? Ya pasó.»', 3)] }));
+}
+function afterEar() {
+  later(1.6, () => {
+    AU.vent(true); AU.hum(true); voNow('listen1');
     vo('listen2'); vo('call4', { fn: () => { G.o2Go = true; setDoor(1, true); obj(OBJ.o2); checkpoint(); } });
   });
 }
@@ -2680,7 +2836,7 @@ function onOxygen() {
 /* --- 03:00: la rueda del siete gira sola --- */
 const H3 = { t: 0, open: 0, ph: '', bang: 0, hold: 0, said: {} };
 function start03() {
-  chapter('III', 'LAS TRES', '03:00'); G.h03 = 1; G.clockStop = true; G.t03 = G.tclock; subQ.length = 0; Object.assign(H3, { t: 0, open: 0, ph: 'pre', bang: 0, hold: 0, said: {} });
+  chapter('III', 'LAS TRES', '03:00'); G.h03 = 1; G.clockStop = true; G.t03 = G.tclock; subQ.length = 0; Object.assign(H3, { t: 0, open: 0, ph: 'pre', bang: 0, hold: 0, said: {}, slip: false, rel: false, nb: 0 });
   AU.vent(false); AU.hum(false); AU.power(false); AU.thud(null, 1); G.lightMode = 'off'; G.kill = 999; G.shake = .4; vib(80);
   pushOutOfDoor(2, 1); setDoor(2, false);
   later(1.3, () => { G.lightMode = 'red'; AU.red(1); G.kill = 0; });
@@ -2696,9 +2852,13 @@ function pushOutOfDoor(i, dir) { const d = doors[i]; if (Math.abs(P.z - d.z) < .
 function update03(dt) {
   if (G.h03 !== 1 || H3.ph === 'pre') return;
   H3.t += dt;
-  const a = acts.find(a => a.id === 'wheel7'), holding = held.act && cand === a;
+  const a = acts.find(a => a.id === 'wheel7'), on7 = cand === a;
+  // cada tercer tirón te suelta las manos: hay que volver a agarrar
+  if (H3.slip) { if (!held.act) H3.rel = true; else if (H3.rel && on7) { H3.slip = false; GS.tap = .4; AU.thud(C7POS, .5); vib(40); } }
+  const holding = held.act && on7 && !H3.slip;
   if (H3.ph === 'turn') {
-    H3.open = clamp(H3.open + dt * (holding ? -.055 : .042), 0, 1);
+    a.sub = H3.slip ? '¡SUELTA Y AGARRA!' : 'MANTÉN'; $('act').classList.toggle('breath', H3.slip);
+    H3.open = clamp(H3.open + dt * (holding ? -.05 : H3.slip ? .085 : .045), 0, 1);
     if (holding) H3.hold += dt;
     a.prog = (1 - H3.open) * .98;
     props.c7wheel.rotation.x = H3.open * 7 + (holding ? Math.sin(T * 41) * .04 : 0);
@@ -2706,18 +2866,19 @@ function update03(dt) {
     H3.bang -= dt;
     if (H3.bang < 0) {
       H3.bang = holding ? rnd(.8, 1.5) : rnd(1.3, 2.3); AU.bang(C7POS, holding ? 1.2 : .85);
-      if (holding) { G.shake = .55; vib([70, 30, 110]); H3.open = Math.min(1, H3.open + .035); } else G.shake = Math.max(G.shake, .2);
+      if (holding) { G.shake = .55; vib([70, 30, 110]); H3.open = Math.min(1, H3.open + .03); if (++H3.nb % 3 === 0) { H3.slip = true; H3.rel = false; H3.bang = 1.8; once('slip', () => hint('¡Se te suelta! SUELTA el botón y vuelve a MANTENER', 4)); } } else G.shake = Math.max(G.shake, .2);
     }
     AU.water(.08 + H3.open * .55);
     if (holding && H3.hold > 3.4 && !H3.said.tom) { H3.said.tom = 1; voNow('dead2', { pos: C7POS.clone().setX(-1.9), v: 2.4, pad: 1 }); vib([20, 40, 20]); G.fear = 1; }
     if (holding && H3.hold > 6.6 && !H3.said.name) { H3.said.name = 1; vo('h4'); }
     obj(`¡Sujeta la rueda del 7! · ${Math.round(H3.open * 100)}% abierta`, true);
     if (H3.open >= 1) { door7Burst(); return; }
-    if (H3.hold > 11.5) { H3.ph = 'after'; H3.t = 0; AU.water(0); AU.red(.3); AU.thud(C7POS, .6); props.c7wheel.rotation.x = 0; }
+    if (H3.hold > 11.5) { H3.ph = 'after'; H3.t = 0; AU.water(0); AU.red(.3); AU.thud(C7POS, .6); H3.slip = false; $('act').classList.remove('breath'); props.c7wheel.rotation.x = 0; }
   } else if (H3.ph === 'after') {
     if (H3.t > 1.2 && !H3.said.k) { H3.said.k = 1; voNow('h5'); }
-    if (H3.t > 4.2 && !H3.said.k2) { H3.said.k2 = 1; AU.knock(C7POS, 3, .3); }
-    if (H3.t > 6) end03();
+    // caes. Cuentas como ella… y alguien, adentro, cuenta contigo
+    if (H3.t > 2.4 && !H3.said.k2) { H3.said.k2 = 1; fallKnees({ need: 3, onUp: () => { think('Contaron conmigo.', 3); H3.t = 100; }, onBreath: n => later(.9, () => AU.knock(C7POS, 1, .3 + n * .12)), lines: [() => memory('Uno, Annie…', 2.2, 'HALE · PIENSA'), () => memory('Dos…', 2.2, 'HALE · PIENSA'), () => memory('Tres.', 2.2, 'HALE · PIENSA')] }); }
+    if (H3.t > 103) end03();
   }
 }
 function door7Burst() {
@@ -2734,7 +2895,7 @@ function end03() {
   G.h03 = 2; G.force = null; AU.red(0); AU.water(0);
   G.lightMode = 'power'; G.flick = .6; AU.hum(true); AU.vent(true); AU.power(true); G.kill = 0;
   setDoor(2, true);
-  vo('h6'); vo('h7'); obj(OBJ.sonar); checkpoint();
+  vo('h7'); obj(OBJ.sonar); checkpoint();
   later(14, () => { if (G.h03 === 2 && !G.sonar) lampDie('lampE'); });
 }
 
@@ -2850,7 +3011,7 @@ function startFlood() {
   later(.8, () => { voNow('run1', { cls: 'shout' }); vo('run2', { cls: 'shout' }); });
 }
 function updateFlood(dt) {
-  props.flood.visible = !!G.flood;
+  props.flood.visible = !!G.flood || LK.w > .002;
   if (G.flood !== 1) return;
   FL.t += dt; G.wl = clamp(FL.t / 44, 0, 1); // caminando derecho se llega con el agua al 56%
   props.flood.position.y = lerp(.03, 1.7, G.wl); props.floodU.uTime.value = T;
@@ -3185,15 +3346,15 @@ function updateAmbient(dt) {
   G.fear = Math.max(0, G.fear - dt * .12);
   const lowO2 = clamp((30 - G.o2) / 30, 0, 1);
   const fear = Math.max(G.fear, lowO2 * .9, G.held ? .9 : 0, G.h03 === 1 ? .6 : 0);
-  if (fear > .25 && amb.heart < 0) { amb.heart = lerp(1.1, .42, fear); AU.heart((.25 + fear * .45) * (G.held ? 1.5 : 1)); }
+  if (fear > .25 && amb.heart < 0) { amb.heart = lerp(1.1, .42, fear); BODY.beat = 1; AU.heart((.25 + fear * .45) * (G.held ? 1.5 : 1)); }
   if (lowO2 > 0 && amb.breath < 0 && !G.held && G.h03 !== 1) { amb.breath = lerp(3.2, 2.2, lowO2); AU.breath(.05 + lowO2 * .12); }
   if (AU.droneG) AU.droneG.gain.setTargetAtTime(.14 + fear * .12, AU.ctx.currentTime, .5);
 }
 function updateResources(dt) {
   playTime += dt; G.tclock += dt;
   // en las escenas donde no puedes actuar (radio, golpes que caminan, la oreja en la puerta) el aire no corre
-  const cine = G.lock || G.walk === 1 || (G.energy && !G.walk) || (G.listened && !G.o2Go);
-  if (!cine) G.o2 -= dt * (G.oxygen ? 100 / 430 : 100 / 285);
+  const cine = G.lock || G.walk === 1 || (G.energy && !G.walk && !LK.open()) || (G.listened && !G.o2Go);
+  if (!cine) G.o2 -= dt * (G.oxygen ? 100 / 400 : 100 / 260) * (1 + BODY.n * .8 + (P.moving > 2.4 ? .7 : 0)); // el miedo y correr gastan aire
     if (flashOn()) G.bat = Math.max(0, G.bat - dt * .45);
   if (G.bat <= 0 && G.light && !G.batWarned) { G.batWarned = true; say('Batería agotada.', 2.5); }
   if (G.o2 <= 0) { G.o2 = 0; die('o2'); }
@@ -3216,7 +3377,7 @@ function updateTriggers(dt) {
   // la puerta sigue golpeando hasta que la escuchas
   if (G.walk === 2 && !G.listened) { G.knockAt -= dt; if (G.knockAt < 0) { G.knockAt = rnd(5.5, 8); AU.knock(C7POS, 3, .75); } }
   // 03:00 llega después del oxígeno
-  if (G.oxygen && G.h03 === 0) { G.oxyT += dt; if (G.oxyT > 24 || (G.oxyT > 14 && !subQ.length && T > subEnd + 1)) start03(); } // las tres llegan cuando Bélov termina
+  if (G.oxygen && G.h03 === 0) { G.oxyT += dt; if (G.oxyT > 24 || (G.oxyT > 6 && !subQ.length && T > subEnd + 1)) start03(); } // las tres llegan cuando Bélov termina
   // adentro del siete
   if (G.c7open && !G.c7in && P.x < -2.3) { G.c7in = true; vo('in1'); vo('in2'); }
   if (G.c7open && !G.air && !G.quiet && P.x < -2 && LS.t < 0) { G.k7 = (G.k7 ?? 3) - dt; if (G.k7 < 0) { G.k7 = rnd(4, 7); AU.knock(new THREE.Vector3(-5, 1.4, C7Z + rnd(-1, 1)), 3, .3); } }
@@ -3419,7 +3580,7 @@ function tick(dt, real) {
   if (state === 'play' || state === 'ending' || state === 'jump' || state === 'wake') runTimers(dt);
   if (state === 'wake') { updateWake(dt); updateInteract(dt); tickSubs(); }
   if (state === 'play') {
-    updatePlayer(dt); updateSonarScene(dt); updateCamera(dt); updateResources(dt); updateInteract(dt); updateTriggers(dt);
+    updateBody(dt); updateLeaks(dt); updatePlayer(dt); updateSonarScene(dt); updateCamera(dt); updateResources(dt); updateInteract(dt); updateTriggers(dt);
     updateListen(dt); updatePort(dt); update03(dt); updateAmbient(dt); updateGuide(dt); tickSubs();
   } else if (state === 'jump' || state === 'ending') { updateCamera(dt); if (state === 'ending') tickSubs(); }
   if (!inOpening()) {
@@ -3450,14 +3611,14 @@ function currentObjective() {
 }
 function startGame(s) {
   timers.length = 0; subQ.length = 0; GH.g.visible = false; svClose(true); SC.b = null; if (AU.vcur) try { AU.vcur.stop(); } catch (e) {}
-  G = G0(); SC.on = false; SC.f = -1; SC.app = false; HN.on = HN.show = false; MG.t = 0; LS.t = -1; BL.t = -1; openQ = 0; Object.assign(PT, { t: 0, away: 0, wait: 0 });
+  G = G0(); leaksReset(); bodyReset(); Object.assign(KW, { near: false, end: false, w: -1 }); $('act').classList.remove('breath', 'press'); SC.on = false; SC.f = -1; SC.app = false; HN.on = HN.show = false; MG.t = 0; LS.t = -1; BL.t = -1; openQ = 0; Object.assign(PT, { t: 0, away: 0, wait: 0 });
   if (s) {
     Object.assign(G, JSON.parse(JSON.stringify(s.G))); Object.assign(P, s.P);
     G.o2 = Math.max(G.o2, 55); G.bat = Math.max(G.bat, 40);
     Object.assign(G, { fear: 0, shake: 0, flick: 0, kill: 0, force: null, held: false, lock: false, tilt: 0, sonarOn: false });
     if (G.h03 === 1) { G.h03 = 0; G.clockStop = false; G.oxyT = 8; }
     if (G.walk === 1) G.walk = 0;
-    if (G.energy && !G.call) later(2.5, () => { vo('call1'); vo('call2'); vo('call3', { exp: 90 }); vo('call3b', { exp: 90, fn: () => { G.call = 1; later((AU.vob.call3b ? AU.vob.call3b.duration : 14) + 1.4, knockWalk); } }); });
+    if (G.energy && !G.call) later(2.5, () => { radioCall(); });
     if (G.call === 1 && !G.walk) later(2, knockWalk);
     if (G.flood === 1) { G.flood = 0; G.air = false; }
     if (G.ballast && !G.surfaced) { G.ballast = false; G.flood = 0; G.air = false; }
@@ -3535,6 +3696,12 @@ addEventListener('pointerdown', e => {
 }, true);
 addEventListener('pointermove', e => { if (e.pointerId === HS.id && Math.hypot(e.clientX - HS.x, e.clientY - HS.y) > 14) hsStop(); }, true);
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (e.pointerId === HS.id) hsStop(); }, true);
+// ?desde=radio | golpes | puerta | tres: parte en esa escena, para probar sin repetir la introducción
+const DESDE = { radio: { energy: true, prime: true }, golpes: { energy: true, prime: true, call: 1 }, puerta: { energy: true, prime: true, call: 1, walk: 2, knockAt: 4 }, tres: { energy: true, prime: true, call: 1, walk: 2, listened: 1, o2Go: true, oxygen: true, oxyT: 4 } };
+function startAt(k) {
+  $('menu').classList.add('hidden'); deckG.visible = diveG.visible = false; clearTimeout(introTO); playTime = 0; deaths = 0; READ.clear();
+  startGame({ G: Object.assign(G0(), { woke: true, lampTry: 0, light: true, o2: 85, c7seen: true, lampSaid: true, said: { lampA: 1, lampB: 1, lampC: 1, empty: 1 } }, DESDE[k]), P: { x: 0, z: -18.4, yaw: 0, pitch: -.05 } });
+}
 function skipToWake() {
   if (!hsOK()) return; clearTimeout(introTO); clearInterval(introVT); AU.voiceStop(); subQ.length = 0; clearTimeout(chapTO); $('chap').classList.remove('show');
   if (state === 'intro') { $('intro').classList.add('hidden'); state = 'deck'; }
@@ -3543,7 +3710,8 @@ function skipToWake() {
 // un toque corto pasa la tarjeta; uno largo es el salto
 $('intro').addEventListener('pointerup', e => { e.preventDefault(); if (!HS.held) nextIntro(); });
 $('start').addEventListener('click', () => {
-  AU.init(); AU.loadVoices();
+  AU.init(); AU.loadVoices(); if (QS.has('mudo')) AU.master.gain.value = 0;
+  if (DESDE[QS.get('desde')]) return startAt(QS.get('desde'));
   try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {}
   try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
   $('menu').classList.add('hidden'); $('intro').classList.remove('hidden');
@@ -4381,7 +4549,7 @@ function endOpening() {
 /* ============================================================
    ARRANQUE
    ============================================================ */
-buildHull(); buildDoors(); buildLamps(); buildProps(); buildC7(); buildStory(); buildC7Story();
+buildHull(); buildDoors(); buildLamps(); buildProps(); buildC7(); buildStory(); buildC7Story(); buildLeaks();
 resize();
 // precompilar shaders de lo que aparece después
 props.flood.visible = true; renderer.compile(scene, camera); props.flood.visible = false;
@@ -4404,7 +4572,7 @@ window.ABISMO = {
   reveal: () => { window.ABISMO.post03(); G.sonar = true; confession(); },
   flood: () => { window.ABISMO.reveal(); G.c7open = true; c7.cur = 1; startFlood(); },
   blow: () => { window.ABISMO.flood(); startBlow(); }, rescue: () => startRescue(), rescued: () => rescued(), sign: () => { $('fxb').style.opacity = 1; startSign(); }, air: () => airDone(),
-  O, c7, said: SAID, skip: () => skipToWake(), guide: () => guideTarget(), sim: (n = 1, dt = .05) => { for (let i = 0; i < n; i++) { tick(dt, dt); camera.updateMatrixWorld(true); } }, ARM, GS, beamDist, get FLK() { return FLK; }, spot, listen: () => listenScene(), HN, SC, sonar: () => { window.ABISMO.post03(); P.x = -.3; P.z = -37.4; sonarScene(); }, wake: () => finishWake(), dive: t => { startDive(); O.t = t || 0; }, ft: on => { FT = on ? [] : null; return FT; }, get FT() { return FT; },
+  O, c7, BODY, LK, KW, startAt, said: SAID, skip: () => skipToWake(), guide: () => guideTarget(), sim: (n = 1, dt = .05) => { for (let i = 0; i < n; i++) { tick(dt, dt); camera.updateMatrixWorld(true); } }, ARM, GS, beamDist, get FLK() { return FLK; }, spot, listen: () => listenScene(), HN, SC, sonar: () => { window.ABISMO.post03(); P.x = -.3; P.z = -37.4; sonarScene(); }, wake: () => finishWake(), dive: t => { startDive(); O.t = t || 0; }, ft: on => { FT = on ? [] : null; return FT; }, get FT() { return FT; },
   SIGNS, get subQ() { return subQ; }, get subEnd() { return subEnd; }, renderer, dv, SELF, GH, humans, ghostBehind, camera, scene, V3: (x, y, z) => new THREE.Vector3(x, y, z), CR: pts => new THREE.CatmullRomCurve3(pts), acts, held, props, H3, RS, get cand() { return cand; }, doors, AU, VO,
 };
 </script>
